@@ -25,6 +25,16 @@ jobs:
           root_file: main.tex
           latexmk_use_xelatex: true
           args: -interaction=nonstopmode -file-line-error
+          # 诊断用：失败时日志里能看到 ctex 对四级标题的真实定义
+          pre_compile: |
+            set +e
+            echo "== ctex.sty 中 subsubsubsection 的定义 =="
+            D=$(dirname "$(kpsewhich ctexart.cls)")
+            echo "ctex dir: $D"
+            grep -rn "subsubsubsection" "$D" | head -30
+            echo "== 本仓库 class 中的 levelfoursetup =="
+            grep -n "levelfoursetup" hstc-thesis.cls | head -5
+            true
 
       - name: 上传编译日志
         if: always()
