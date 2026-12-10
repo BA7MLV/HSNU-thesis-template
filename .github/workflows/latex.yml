@@ -44,3 +44,29 @@ jobs:
           name: thesis-pdf
           path: latex/main.pdf
           if-no-files-found: error
+
+  word:
+    name: Word 转 PDF 校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 LibreOffice 与中文字体
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libreoffice-writer fonts-arphic-uming fonts-arphic-ukai \
+            fonts-wqy-zenhei
+
+      - name: docx 转 pdf
+        run: |
+          cd word
+          soffice --headless --convert-to pdf --outdir . "韩山师范学院本科毕业论文模板.docx"
+          ls -l *.pdf
+
+      - name: 上传 PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: word-pdf
+          path: word/*.pdf
+          if-no-files-found: error
