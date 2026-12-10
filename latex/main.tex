@@ -3,11 +3,10 @@
 %%  韩山师范学院本科毕业论文 LaTeX 模板（示例论文）
 %%
 %%  编译：xelatex main.tex  （连续编译 2~3 次，以生成目录与交叉引用）
-%%  字体：fontset=windows 使用 Windows 的宋体/黑体/楷体；
-%%        若本机没有这些字体（如 Linux 服务器），改用 fontset=fandol；
-%%        macOS 用户可改为 fontset=mac。
+%%  字体：自动优先使用规范字体，缺失时使用预览字体并写入日志。
+%%        交稿时建议改为 \documentclass[strictfonts]{hstc-thesis}。
 %% =====================================================================
-\documentclass[fontset=windows]{hstc-thesis}
+\documentclass{hstc-thesis}
 
 %% ------------------------- 论文信息（封面用） -------------------------
 \hstcyear{2026}
