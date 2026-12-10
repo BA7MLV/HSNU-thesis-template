@@ -3,30 +3,32 @@
 %% 不进版本库，本地编译不受影响）。
 %%
 %% Windows 的宋体/黑体/楷体不可分发，这里用等价的开放字体：
-%%   宋体 SimSun   → 思源宋体 Noto Serif CJK SC
-%%   黑体 SimHei   → 思源黑体 Noto Sans CJK SC
+%%   宋体 SimSun   → 文鼎明体 AR PL UMing CN（明体即宋体）
+%%   黑体 SimHei   → 文泉驿正黑 WenQuanYi Zen Hei
 %%   楷体 KaiTi    → 文鼎楷体 AR PL UKai CN
 %%   仿宋 FangSong → 文鼎明体 AR PL UMing CN
+%% 不用思源（Noto CJK）是因为它打包成 .ttc，XeTeX 按家族名取到的是日文字面
+%% （NotoSerifCJKjp），中文字形会走日文变体。
 %%
 %% 说明：上游 ctex-fontset-windows.def 除字体设置外，还在同一文件里定义
 %% \songti \heiti \fangsong \kaishu \lishu \youyuan \yahei 七个命令，
 %% 顶替时必须一并给出，否则正文里 \heiti 等会报 Undefined control sequence。
 %% 本文件在 expl3 语法下载入，空格需写成 ~。
-\ProvidesExplFile{ctex-fontset-windows.def}{2026/05/01}{v1.0}{CI:~Noto/UKai}
-\typeout{HSTC-CI:~fontset=windows~->~Noto~Serif/Sans,~AR~PL~UKai}
+\ProvidesExplFile{ctex-fontset-windows.def}{2026/05/01}{v1.0}{CI:~UMing~ZenHei~UKai}
+\typeout{HSTC-CI:~fontset=windows~->~UMing/ZenHei/UKai}
 
-\setCJKmainfont{Noto~Serif~CJK~SC}
-  [ BoldFont = {Noto~Sans~CJK~SC} , ItalicFont = {AR~PL~UKai~CN} ]
-\setCJKsansfont{Noto~Sans~CJK~SC}
+\setCJKmainfont{AR~PL~UMing~CN}
+  [ BoldFont = {WenQuanYi~Zen~Hei} , ItalicFont = {AR~PL~UKai~CN} ]
+\setCJKsansfont{WenQuanYi~Zen~Hei}
 \setCJKmonofont{AR~PL~UMing~CN}
 
-\setCJKfamilyfont { zhsong  } { Noto~Serif~CJK~SC }
-\setCJKfamilyfont { zhhei   } { Noto~Sans~CJK~SC  }
-\setCJKfamilyfont { zhfs    } { AR~PL~UMing~CN    }
-\setCJKfamilyfont { zhkai   } { AR~PL~UKai~CN     }
-\setCJKfamilyfont { zhyahei } { Noto~Sans~CJK~SC  }
-\setCJKfamilyfont { zhli    } { AR~PL~UKai~CN     }
-\setCJKfamilyfont { zhyou   } { Noto~Sans~CJK~SC  }
+\setCJKfamilyfont { zhsong  } { AR~PL~UMing~CN     }
+\setCJKfamilyfont { zhhei   } { WenQuanYi~Zen~Hei  }
+\setCJKfamilyfont { zhfs    } { AR~PL~UMing~CN     }
+\setCJKfamilyfont { zhkai   } { AR~PL~UKai~CN      }
+\setCJKfamilyfont { zhyahei } { WenQuanYi~Zen~Hei  }
+\setCJKfamilyfont { zhli    } { AR~PL~UKai~CN      }
+\setCJKfamilyfont { zhyou   } { WenQuanYi~Zen~Hei  }
 
 \NewDocumentCommand \songti   { } { \CJKfamily { zhsong  } }
 \NewDocumentCommand \heiti    { } { \CJKfamily { zhhei   } }

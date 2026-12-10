@@ -24,11 +24,11 @@ jobs:
           root_file: main.tex
           latexmk_use_xelatex: true
           args: -interaction=nonstopmode -file-line-error
-          extra_system_packages: fontconfig fonts-noto-cjk fonts-arphic-ukai fonts-arphic-uming
+          extra_system_packages: fontconfig fonts-arphic-ukai fonts-arphic-uming fonts-wqy-zenhei
           pre_compile: |
             cp "$GITHUB_WORKSPACE/ci/ctex-fontset-windows.def" .
             echo "== CI 字库映射 =="
-            head -14 ctex-fontset-windows.def | tail -8
+            grep -E "setCJK" ctex-fontset-windows.def | head -6
 
       - name: 上传编译日志
         if: always()
