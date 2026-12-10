@@ -34,6 +34,10 @@ xelatex main.tex        # 目录与交叉引用需要第二遍
 * `fontset=mac`：macOS 系统字体
 * `fontset=fandol`：无中文字体的 Linux 环境，TeX Live 自带
 
+仓库 CI 里没有 Windows 字体，`ci/ctex-fontset-windows.def` 把同样三族映射到
+文鼎明体（宋）、文泉驿正黑（黑）、文鼎楷体（楷），编译时复制到 `latex/` 下顶替
+ctex 的原定义，`main.tex` 不用改。
+
 论文信息集中填在 `main.tex` 顶部，封面与正文标题自动生成：
 
 ```latex
