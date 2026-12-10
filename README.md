@@ -6,7 +6,7 @@
 | 模板 | 位置 | 说明 |
 | --- | --- | --- |
 | LaTeX | `latex/` | `hstc-thesis.cls` + `main.tex` + `chapters/`，用 **XeLaTeX** 编译 |
-| Word | `word/韩山师范学院本科毕业论文模板.docx` | 样式、页边距、页码、三线表、脚注都已排好 |
+| Word | `word/hstc-thesis-template.docx` | 样式、页边距、页码、三线表、脚注都已排好 |
 
 示例 PDF 见 `preview/main.pdf`。最新预览和实际嵌入的字体清单见 GitHub Actions；CI 预览使用开源替代字体，不作为交稿版本。
 
@@ -17,7 +17,7 @@ latex/
 ├── main.tex                 填写论文信息、摘要、关键词，\input 各章
 └── chapters/01…05.tex       五章示例：四级标题、①②分项、公式、三线表、插图、页末注
 
-word/韩山师范学院本科毕业论文模板.docx
+word/hstc-thesis-template.docx
 build/build_docx.py          Word 模板生成脚本
 build/check_latex.py         LaTeX 静态校验（括号、环境、宏参数）
 ci/70-hstc-fonts.conf         CI 用：Word 转 PDF 的替代字体映射

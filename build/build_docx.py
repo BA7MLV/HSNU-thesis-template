@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""生成《韩山师范学院本科毕业论文模板》Word 文档。
+"""生成韩山师范学院本科毕业论文 Word 模板。
 
 用法：python3 build/build_docx.py
-输出：word/韩山师范学院本科毕业论文模板.docx
+输出：word/hstc-thesis-template.docx
 
 规范实现要点：
     页面 A4，上/下 2.5cm，左 3cm，右 2cm；1.25 倍行距；正文小四宋体；
@@ -943,7 +943,7 @@ def main():
     build_footnotes_part(doc)
 
     out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                       "word", "韩山师范学院本科毕业论文模板.docx")
+                       "word", "hstc-thesis-template.docx")
     doc.save(out)
     print("saved:", out)
 
