@@ -86,6 +86,8 @@ jobs:
             grep -Fq "$font" word.fonts.txt || exit 1
           done
           if grep -Ei 'Noto(Sans|Serif)CJK(jp|kr|tc|hk)' word.fonts.txt; then exit 1; fi
+          pdftotext -f 1 -l 1 "韩山师范学院本科毕业论文模板.pdf" cover.txt
+          grep -Fq '韩山师范学院教务部制' cover.txt
 
       - name: 上传 PDF
         uses: actions/upload-artifact@v4
