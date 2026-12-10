@@ -88,27 +88,21 @@
 }
 
 %% 四级标题 1.1.1.1
-%% ctex 的 \subsubsubsection 是占位命令，其 runin/hang/fixskip/numbering/tocline
-%% 等内部宏由 ctex 在 \begin{document} 时才建立，提前定义会被覆盖，故：
-%%   1) 现在定义一次（供 \ctexset 之外的场合），
-%%   2) \AtBeginDocument 再定义一次，覆盖 ctex 的占位版本。
+%% 注意：ctex 给 \@startsection 打了补丁，会去取 \CTEX@<标题名>@numbering、
+%% \CTEX@runin、\CTEX@afterindent 等内部宏；而 ctex 并不认识 subsubsubsection
+%% 这一级（源码里没有该名字），直接用 \@startsection 就会报
+%% “Missing number, treated as zero <to be read again> \CTEX@afterindent”。
+%% 因此这里手工排版该级标题：单独占行、顶格、编号 + 空一格 + 标题，不进目录。
 \@ifundefined{c@subsubsubsection}
   {\newcounter{subsubsubsection}[subsubsection]}{}
-\def\hstc@levelfoursetup{%
-  \def\thesubsubsubsection{\thesubsubsection.\arabic{subsubsubsection}}%
-  \def\p@subsubsubsection{\thesubsubsection}%
-  \def\subsubsubsection{%
-    \@startsection{subsubsubsection}{4}{\z@}%
-      {0.5ex plus 0.1ex minus 0.1ex}%
-      {0.5ex plus 0.1ex minus 0.1ex}%
-      {\hstcheadingformat}}%
-  \def\l@subsubsubsection##1##2{}}
-\hstc@levelfoursetup
-\AtBeginDocument{\hstc@levelfoursetup}
-%% ctex 的定义可能更晚，再用 begindocument/end 钩子覆盖一次
-\ifdefined\AddToHook
-  \AddToHook{begindocument/end}{\hstc@levelfoursetup}%
-\fi
+\renewcommand{\thesubsubsubsection}%
+  {\thesubsubsection.\arabic{subsubsubsection}}
+\newcommand{\subsubsubsection}[1]{%
+  \par\addvspace{0.6ex}%
+  \refstepcounter{subsubsubsection}%
+  \noindent{\hstcheadingformat\thesubsubsubsection\hspace{1em}#1}%
+  \par\nobreak\addvspace{0.4ex}%
+  \@afterindentfalse\@afterheading}
 
 %% 四级标题层次全部编号；目录只排到二级标题
 \setcounter{secnumdepth}{4}
