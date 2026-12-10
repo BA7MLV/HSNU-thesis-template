@@ -88,15 +88,28 @@ jobs:
           if grep -Ei 'Noto(Sans|Serif)CJK(jp|kr|tc|hk)' word.fonts.txt; then exit 1; fi
           pdftotext -f 1 -l 1 "韩山师范学院本科毕业论文模板.pdf" cover.txt
           grep -Fq '韩山师范学院教务部制' cover.txt
-          pdffonts -f 2 -l 2 "韩山师范学院本科毕业论文模板.pdf" > declaration.fonts.txt
-          grep -Fq 'GBZenKai-Medium' declaration.fonts.txt
-          if grep -E 'Noto(Sans|Serif)CJK' declaration.fonts.txt; then exit 1; fi
+          # LibreOffice 会跨页共享字体资源；按诚信声明的实际文字核对楷体。
+          pdftohtml -xml -i -stdout -f 2 -l 2 "韩山师范学院本科毕业论文模板.pdf" > declaration.xml
+          python3 - <<'PY'
+          from xml.etree import ElementTree as ET
+
+          page = ET.parse('declaration.xml').find('page')
+          fonts = {font.get('id'): font.get('family') for font in page.findall('fontspec')}
+          runs = [(''.join(run.itertext()), fonts[run.get('font')]) for run in page.findall('text')]
+          if '诚信声明' not in ''.join(text for text, _ in runs).replace(' ', ''):
+              raise SystemExit('第 2 页未找到诚信声明标题')
+          for text, font in runs:
+              if any('\u4e00' <= char <= '\u9fff' for char in text) and 'GBZenKai-Medium' not in font:
+                  raise SystemExit(f'诚信声明的中文未用简体楷体：{text} ({font})')
+          PY
 
       - name: 上传 PDF
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: word-pdf
           path: |
             word/*.pdf
             word/word.fonts.txt
+            word/declaration.xml
           if-no-files-found: error
