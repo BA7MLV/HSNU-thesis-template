@@ -119,9 +119,12 @@
 %%   图：图下方居中，“图1  图名”； 表：表上方，“表1  表名”
 %% ---------------------------------------------------------------------
 \DeclareCaptionFont{hstcw}{\zihao{5}}
+%% 规范式样：编号与名称之间不留空格，如“图1”“表1”
+\DeclareCaptionLabelFormat{hstc}{#1#2}
 \captionsetup{
   font           = hstcw,
   labelfont      = hstcw,
+  labelformat    = hstc,
   labelsep       = space,
   skip           = 4pt,
   justification  = centering,
@@ -170,13 +173,13 @@
   {\zihao{-4}\songti}
   {\contentslabel{2.2em}}
   {\hspace*{-2.2em}}
-  {\titlerule*[0.5em]{.}\contentspage}
+  {\titlerule*[0.5em]{.}（\contentspage）}
 \titlecontents{subsection}
   [2.2em]
   {\zihao{-4}\songti}
   {\contentslabel{2.6em}}
   {\hspace*{-2.6em}}
-  {\titlerule*[0.5em]{.}\contentspage}
+  {\titlerule*[0.5em]{.}（\contentspage）}
 
 \newcommand{\hstccontents}{%
   \clearpage
@@ -238,12 +241,11 @@
     {\zihao{3}\heiti\bfseries （\hstc@year 届）\par}
     \vspace{1.6cm}
 
-    {\zihao{3}\heiti\bfseries
-     题目（中文）：\hstc@titlezh\par}
+    {\zihao{3}\heiti\bfseries 题目（中文）\hspace{1em}\hstc@titlezh\par}
     \vspace{0.4cm}
     \ifx\hstc@subtitle\@empty
     \else
-      {\zihao{-3}\heiti\bfseries 副标题：\hstc@subtitle\par}
+      {\zihao{-3}\heiti\bfseries \hspace{7.2em}\hstc@subtitle\par}
       \vspace{0.4cm}
     \fi
     {\zihao{4}\rmfamily
@@ -309,9 +311,9 @@
   \begingroup
   \zihao{4}\rmfamily
   \setlength{\parindent}{0pt}%
-  \noindent\hspace{2em}Abstract: #1\par
+  \noindent\hspace{2em}Abstract：#1\par
   \vspace{1.2\baselineskip}
-  \noindent\hspace{2em}Key words: #2\par
+  \noindent\hspace{2em}Key words:#2\par
   \endgroup
 }
 
@@ -362,9 +364,11 @@
   \vspace{0.6ex}%
 }
 
-%% 附录中的项目名称：四号黑体加粗，左顶格
-\newcommand{\hstcappendixtitle}[1]{%
-  \par\noindent{\zihao{4}\heiti\bfseries #1}\par}
+%% 附录项目：项目名称四号黑体加粗、左顶格；
+%% 另起一行缩进两字符，小四号宋体标注序号与题名（规范三·（五））
+\newcommand{\hstcappendixtitle}[2]{%
+  \par\noindent{\zihao{4}\heiti\bfseries #1}\par
+  \noindent\hspace{2em}{\zihao{-4}\songti #2}\par}
 
 \newcommand{\hstcacknowledgement}{%
   \clearpage

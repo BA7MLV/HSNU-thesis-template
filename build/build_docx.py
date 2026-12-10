@@ -30,6 +30,7 @@ MATH = "Cambria Math"
 
 TEXT_WIDTH_CM = 21.0 - 3.0 - 2.0  # A4 宽减去左右页边距 = 16cm
 
+TABLE_NO = [1]
 FOOTNOTES = {}
 FOOTNOTE_MARKS = "①②③④⑤⑥⑦⑧⑨⑩"
 
@@ -402,10 +403,34 @@ def three_line_table(doc, headers, rows, widths_cm=None, size=10.5):
     for cell in table.rows[-1].cells:
         cell_border(cell, "bottom", 12)
     if widths_cm:
+        tbl = table._tbl
+        tblPr = tbl.tblPr
+        tblW = OxmlElement("w:tblW")
+        tblW.set(qn("w:type"), "dxa")
+        tblW.set(qn("w:w"), str(int(sum(widths_cm) * 567)))
+        for old in tblPr.findall(qn("w:tblW")):
+            tblPr.remove(old)
+        insert_in_order(tblPr, tblW, TBLPR_ORDER)
+        layout = get_or_insert(tblPr, "w:tblLayout", TBLPR_ORDER)
+        layout.set(qn("w:type"), "fixed")
         for row in table.rows:
             for idx, w in enumerate(widths_cm):
                 row.cells[idx].width = Cm(w)
     return table
+
+
+
+def table_head(doc, title, unit=""):
+    """三段式表头：表号居左、表名居中、计量单位居右，宽度与表格线一致。"""
+    p = doc.add_paragraph(style="图表题注")
+    p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.first_line_indent = Pt(0)
+    pf = p.paragraph_format
+    pf.tab_stops.add_tab_stop(Cm(TEXT_WIDTH_CM / 2), WD_TAB_ALIGNMENT.CENTER)
+    pf.tab_stops.add_tab_stop(Cm(TEXT_WIDTH_CM), WD_TAB_ALIGNMENT.RIGHT)
+    p.add_run("表%d\t%s\t%s" % (TABLE_NO[0], title, unit))
+    TABLE_NO[0] += 1
+    return p
 
 
 # ---------------------------------------------------------------------------
@@ -507,8 +532,8 @@ def build_cover(doc):
     para(doc, "封面标题", "韩 山 师 范 学 院")
     para(doc, "封面副标题", "学 生 毕 业 论 文")
     para(doc, "封面年份", "（2026 届）")
-    para(doc, "封面条目", "题目（中文）：基于深度学习的中文文本情感分析方法研究")
-    para(doc, "封面条目", "副标题：——以在线评论为应用场景", size=15)
+    para(doc, "封面条目", "题目（中文）　基于深度学习的中文文本情感分析方法研究")
+    para(doc, "封面条目", "　　　　　　——以在线评论为应用场景", size=15)
     para(doc, "封面英文题目",
          "（英文）Research on Chinese Text Sentiment Analysis Based on Deep "
          "Learning: A Case Study of Online Reviews")
@@ -552,14 +577,14 @@ def build_abstract_cn(doc, abstract, keywords):
 def build_abstract_en(doc, abstract, keywords):
     head = para(doc, "英文摘要正文", first_line_chars=2)
     head.paragraph_format.page_break_before = True
-    run = head.add_run("Abstract: ")
+    run = head.add_run("Abstract：")
     run_font(run, cn=SONG, en=TNR, size=14)
     run = head.add_run(abstract)
     run_font(run, cn=SONG, en=TNR, size=14)
 
     p = para(doc, "英文摘要正文", first_line_chars=2)
     p.paragraph_format.space_before = Pt(14)
-    run = p.add_run("Key words: ")
+    run = p.add_run("Key words:")
     run_font(run, cn=SONG, en=TNR, size=14)
     run = p.add_run(keywords)
     run_font(run, cn=SONG, en=TNR, size=14)
@@ -667,12 +692,12 @@ def build_body(doc):
     h(2, "3.1 总体结构")
     body("本文提出的情感分析模型由输入表示层、语义编码层、注意力层与分类层四部分"
          "组成，整体结构如图 1 所示。")
-    build_figure_placeholder(doc, "图1  情感分析模型总体结构图")
+    build_figure_placeholder(doc, "图1 情感分析模型总体结构图")
 
     h(2, "3.2 实验数据集与结果")
     body("实验数据由公开的中文情感分析数据集与自建电商评论数据集两部分组成，规模见"
          "表 1。")
-    p = para(doc, "图表题注", "表1  实验数据集规模统计表")
+    p = table_head(doc, "实验数据集规模统计表", "计量单位：条")
     p.paragraph_format.keep_with_next = True
     three_line_table(
         doc,
@@ -680,12 +705,12 @@ def build_body(doc):
         [["公开数据集", "12 000", "1 500", "1 500"],
          ["自建数据集", "8 000", "1 000", "1 000"],
          ["合计", "20 000", "2 500", "2 500"]],
-        widths_cm=[4.5, 3.5, 3.5, 3.5],
+        widths_cm=[6.4, 3.2, 3.2, 3.2],
     )
     para(doc, "表注", "数据来源：作者整理。")
 
     body("为验证所提模型的有效性，将其与三种基线模型进行对比，结果见表 2。")
-    p = para(doc, "图表题注", "表2  不同模型的实验结果对比表")
+    p = table_head(doc, "不同模型的实验结果对比表")
     p.paragraph_format.keep_with_next = True
     three_line_table(
         doc,
@@ -694,7 +719,7 @@ def build_body(doc):
          ["BiGRU", "89.4", "88.7", "153"],
          ["BERT", "92.1", "91.6", "308"],
          ["本文模型", "93.6", "93.2", "325"]],
-        widths_cm=[4.0, 3.5, 3.5, 3.5],
+        widths_cm=[6.4, 3.2, 3.2, 3.2],
     )
     body("由表 2 可见，本文模型在准确率与 F 值上均优于基线模型，但训练时长略有增加。")
 
@@ -735,12 +760,9 @@ def build_references(doc):
         "[1] 李航. 统计学习方法[M]. 北京: 清华大学出版社, 2019. 12-38.",
         "[2] 张三, 李四, 王五, 等. 基于注意力机制的中文情感分析[J]. 中文信息学报, "
         "2023, (37)4: 55-63.",
-        "[3] DEVLIN J, CHANG M W, LEE K, et al. BERT: Pre-training of deep "
-        "bidirectional transformers for language understanding[C]//Proceedings "
-        "of NAACL-HLT. Minneapolis: Association for Computational Linguistics, "
-        "2019. 4171-4186.",
-        "[4] 中华人民共和国国家质量监督检验检疫总局. 学位论文编写规则: GB/T "
-        "7713.1—2006[S]. 北京: 中国标准出版社, 2006.",
+        "[3] 李四. 中文情感分析研究的现状与趋势[N]. 中国社会科学报, 2024-05-16.",
+        "[4] 王五. 面向电商评论的情感分类方法[A]. 见: 赵六. 中国计算语言学大会"
+        "论文集[C]. 北京: 科学出版社, 2023. 120-128.",
         "[5] 王芳. 面向电商评论的情感分析方法研究[D·硕士学位论文]. 广州: 华南理工"
         "大学, 2022.",
         "[6] 中国互联网络信息中心. 第 55 次中国互联网络发展状况统计报告[EB/OL]. "
@@ -753,10 +775,12 @@ def build_references(doc):
 def build_appendix(doc):
     p = para(doc, "附录标题", "附录")
     p.paragraph_format.page_break_before = True
-    para(doc, "附录项目", "附录 A  主要符号与缩略语说明")
+    para(doc, "附录项目", "附 录 A")
+    p = para(doc, "正文", "主要符号与缩略语说明", first_line_chars=2)
+    p.paragraph_format.space_after = Pt(4)
     para(doc, "正文", "正文中使用的渐进符号一律采用国家标准 GB 3102.11—93 规定的写法，"
                       "主要符号说明见表 3。", first_line_chars=2)
-    p = para(doc, "图表题注", "表3  主要符号说明表")
+    p = table_head(doc, "主要符号说明表")
     p.paragraph_format.keep_with_next = True
     three_line_table(
         doc,
@@ -764,9 +788,11 @@ def build_appendix(doc):
         [["x", "输入文本的词向量序列"],
          ["α", "注意力权重"],
          ["Acc", "分类准确率"]],
-        widths_cm=[3.5, 9.0],
+        widths_cm=[5.0, 11.0],
     )
-    para(doc, "附录项目", "附录 B  核心程序代码")
+    para(doc, "附录项目", "附 录 B")
+    p = para(doc, "正文", "核心程序代码", first_line_chars=2)
+    p.paragraph_format.space_after = Pt(4)
     for line in [
         "for epoch in range(num_epochs):",
         "    model.train()",
@@ -815,39 +841,77 @@ def main():
     build_declaration(doc)
     build_abstract_cn(
         doc,
-        "随着移动互联网的快速发展，在线评论已成为消费者表达观点和情感的重要载体。"
-        "如何自动、准确地识别评论文本中的情感倾向，对商家改进产品与服务和消费者决策"
-        "都具有重要意义。本文以中文在线评论为研究对象，针对评论文本篇幅短、口语化强、"
-        "情感表达隐晦等特点，构建了基于预训练语言模型与注意力机制相结合的情感分析"
-        "模型。首先，采用中文预训练模型对评论进行语义编码；其次，引入双向门控循环单元"
-        "与自注意力机制，以增强模型对上下文语义和关键情感词的建模能力；最后，在公开"
-        "数据集与自建数据集上进行对比实验。实验结果表明，本文模型的准确率达到 93.6%，"
-        "较基线模型提升 4.2 个百分点，验证了所提方法的有效性。",
+        "随着移动互联网与电子商务的快速发展，在线评论已成为消费者表达观点与情感的"
+        "重要载体。如何自动、准确地识别评论文本中的情感倾向，对商家改进产品和服务、"
+        "平台优化推荐以及消费者做出购买决策都具有重要意义。本文以中文在线评论为研究"
+        "对象，针对评论文本篇幅较短、口语化较强、情感表达较为隐晦等特点，构建了融合"
+        "预训练语言模型与注意力机制的情感分析模型。首先，采用中文预训练模型对评论"
+        "进行语义编码，获得上下文相关的动态词向量表示；其次，引入双向门控循环单元与"
+        "自注意力机制，分别对上下文的时序依赖和关键情感词的权重分布进行建模，从而"
+        "得到更具判别力的文本表示；再次，结合电商评论的特点设计数据清洗与标注流程，"
+        "构建了包含两万条评论的中文情感分析数据集；最后，在公开数据集与自建数据集上"
+        "进行对比实验与消融实验。实验结果表明，本文模型的准确率达到 93.6%，较基线"
+        "模型提升 4.2 个百分点，F1 值也有相应提高，验证了所提方法在中文短文本情感"
+        "分析任务上的有效性。",
         "情感分析；深度学习；预训练语言模型；注意力机制；在线评论",
     )
     build_abstract_en(
         doc,
-        "With the rapid development of the mobile Internet, online reviews have "
-        "become an important carrier for consumers to express opinions and "
-        "emotions. How to automatically and accurately identify the sentiment "
-        "orientation of review texts is of great significance for merchants to "
-        "improve products and services as well as for consumers' decision "
-        "making. Taking Chinese online reviews as the research object, this "
-        "thesis builds a sentiment analysis model combining a pre-trained "
-        "language model with an attention mechanism, aiming at the "
-        "characteristics of short length, strong colloquialism and implicit "
-        "emotional expression. Firstly, a Chinese pre-trained model is adopted "
-        "to encode the semantics of reviews. Secondly, a bidirectional gated "
-        "recurrent unit and a self-attention mechanism are introduced to "
-        "enhance the modelling of contextual semantics and key emotional words. "
-        "Finally, comparative experiments are carried out on a public dataset "
-        "and a self-built dataset. The experimental results show that the "
-        "accuracy of the proposed model reaches 93.6%, which is 4.2 percentage "
-        "points higher than that of the baseline model, verifying the "
-        "effectiveness of the proposed method.",
+        "With the rapid development of the mobile Internet and electronic "
+        "commerce, online reviews have become an important carrier through which "
+        "consumers express opinions and emotions. Automatically and accurately "
+        "identifying the sentiment orientation of review texts is therefore of "
+        "considerable significance for merchants seeking to improve their "
+        "products and services, for platforms aiming to optimise recommendation, "
+        "and for consumers who need to make purchase decisions. Taking Chinese "
+        "online reviews as the research object, this thesis addresses the "
+        "characteristics of review texts, namely their short length, strong "
+        "colloquialism and implicit emotional expression, and constructs a "
+        "sentiment analysis model that combines a pre-trained language model "
+        "with an attention mechanism. Firstly, a Chinese pre-trained language "
+        "model is adopted to encode the semantics of reviews and to obtain "
+        "dynamic word representations that depend on the surrounding context. "
+        "Secondly, a bidirectional gated recurrent unit is introduced to capture "
+        "the temporal dependencies of the context, and a self-attention "
+        "mechanism is employed to model the weight distribution of key emotional "
+        "words, so that a text representation with stronger discriminative power "
+        "can be derived. Thirdly, according to the properties of e-commerce "
+        "reviews, a data cleaning and annotation procedure is designed, and a "
+        "Chinese sentiment analysis dataset containing twenty thousand reviews "
+        "is constructed. The annotated dataset is divided into a training set, a "
+        "validation set and a test set at a ratio of eight to one to one, and "
+        "the sentiment polarity of each review is annotated independently by "
+        "three graduate students, with disagreements resolved through discussion "
+        "so that the consistency of the labels can be guaranteed. Finally, "
+        "comparative experiments and ablation experiments are carried out on a "
+        "public dataset and on the self-built dataset, in which precision, "
+        "recall, the F1 value and accuracy are adopted as the evaluation "
+        "metrics, and all models are trained under identical experimental "
+        "settings so that a fair comparison can be made. The experimental "
+        "results show that the accuracy of the proposed model reaches 93.6%, "
+        "which is 4.2 percentage points higher than that of the baseline model, "
+        "and that the F1 value improves correspondingly. The ablation results "
+        "further indicate that the self-attention layer contributes most to the "
+        "accuracy, whereas the bidirectional encoder plays a more important role "
+        "for long narrative reviews. These findings verify the effectiveness of "
+        "the proposed method for Chinese short-text sentiment analysis and "
+        "provide a reference for the application of deep learning models to the "
+        "analysis of online reviews. From the practical point of view, the "
+        "proposed model can be deployed as a component of an e-commerce platform "
+        "to monitor customer feedback in real time, and the attention weights "
+        "offer a certain degree of interpretability for the decision made by the "
+        "model. Nevertheless, the scale of the self-built dataset is still "
+        "limited, and the annotation of implicit sentiment remains difficult, so "
+        "the model may be less reliable for reviews that contain irony, metaphor "
+        "or mixed polarity. In addition, multimodal information, such as the "
+        "images attached to reviews, is not considered in the present study. "
+        "Future work will therefore focus on expanding the domain-specific "
+        "dataset, on introducing multimodal features, and on compressing the "
+        "model so that it can be deployed on resource-constrained devices.",
         "sentiment analysis; deep learning; pre-trained language model; "
         "attention mechanism; online reviews",
     )
+
     build_toc(doc)
 
     # 正文部分：新的节，页码从 1 开始，页脚居中
