@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v4
 
       # CI 里没有 Windows 字体，装等价的开放字体（思源宋体/黑体、文鼎楷体），
-      # 再用 ci/fonts-sim.conf 把 SimSun/SimHei/KaiTi 等字体名指过去，
-      # 于是 main.tex 里的 fontset=windows 不用改，编译的就是最终字体配置。
+      # 再用 ci/fonts-sim.conf 通过 fontconfig 把 SimSun/SimHei/KaiTi 等
+      # 字体名指过去，于是 main.tex 的 fontset=windows 不用改。
       - name: xelatex 编译（宋体/黑体/楷体）
         uses: xu-cheng/latex-action@v4
         with:
@@ -26,21 +26,23 @@ jobs:
           args: -interaction=nonstopmode -file-line-error
           extra_system_packages: fontconfig fonts-noto-cjk fonts-arphic-ukai fonts-arphic-uming
           pre_compile: |
+            set +e
             cp "$GITHUB_WORKSPACE/ci/fonts-sim.conf" /etc/fonts/conf.d/99-sim.conf
             fc-cache -f > /dev/null 2>&1
             echo "== 字体解析 =="
-            for f in SimSun SimHei KaiTi FangSong; do
-              printf '%-8s -> ' "$f"; fc-match "$f"
+            for f in SimSun SimHei KaiTi FangSong "Microsoft YaHei"; do
+              printf '%-16s -> ' "$f"; fc-match "$f"
             done
-            echo "== ctex-fontset-windows.def =="
-            sed -n '1,40p' "$(kpsewhich ctex-fontset-windows.def)"
-            echo "== 探针：fontspec 直接用 SimSun =="
-            cat > /tmp/probe.tex <<'EOF'
-            \documentclass{ctexart}
-            \setCJKmainfont{SimSun}[BoldFont=SimHei, ItalicFont=KaiTi]
-            \begin{document}probe 宋体测试\end{document}
+            echo "== ctex-fontset-windows.def（去掉许可证头）=="
+            awk 'NR>28' "$(kpsewhich ctex-fontset-windows.def)" | head -70
+            echo "== 探针：fontset=windows =="
+            cat > /tmp/probe2.tex <<'EOF'
+            \documentclass[fontset=windows]{ctexart}
+            \begin{document}x\end{document}
             EOF
-            (cd /tmp && xelatex -interaction=nonstopmode probe.tex 2>&1 | tail -12)
+            cd /tmp && xelatex -interaction=nonstopmode probe2.tex > /dev/null 2>&1
+            grep -nE "mktextfm|SimSun|simsun|^l\.[0-9]+|^!" probe2.log | head -20
+            cd "$GITHUB_WORKSPACE/latex"
             true
 
       - name: 上传编译日志
