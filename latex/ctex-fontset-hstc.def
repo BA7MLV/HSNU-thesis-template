@@ -35,7 +35,13 @@
 
 \cs_new_protected:Npn \__hstc_set_main_fonts:nnn #1#2#3
   {
-    \setCJKmainfont {#1} [ BoldFont = {#2}, ItalicFont = {#3} ]
+    \str_if_eq:nnTF {#1} { FandolSong-Regular.otf }
+      {
+        %% 文件模式不能把 BoldFont/ItalicFont 指向系统字体名称。
+        \setCJKmainfont {#1} [ BoldFont = FandolSong-Bold.otf,
+                              ItalicFont = FandolKai-Regular.otf ]
+      }
+      { \setCJKmainfont {#1} [ BoldFont = {#2}, ItalicFont = {#3} ] }
     \setCJKmonofont {#1}
     \setCJKfamilyfont { zhsong } {#1}
     \setCJKfamilyfont { zhkai } {#3}
