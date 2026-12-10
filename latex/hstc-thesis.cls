@@ -281,7 +281,8 @@
      （英文）\hstc@titleen\par}
 
     \vspace{1.8cm}
-    \begin{tabular}{@{}r@{\hspace{0.6em}}l@{}}
+    %% 每行信息整体相对版心居中；双字段仍排在同一行。
+    \begin{tabular}{@{}c@{}}
       \hstccoverfield{学\hspace{1em}院：}{\hstc@college} \\[0.9em]
       \hstccoverfield{专\hspace{1em}业：}{\hstc@major}%
       \hspace{2em}\hstccoverfield{班\hspace{1em}级：}{\hstc@class} \\[0.9em]
