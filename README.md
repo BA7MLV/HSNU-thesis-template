@@ -8,6 +8,8 @@
 | LaTeX | `latex/` | `hstc-thesis.cls` + `main.tex` + `chapters/`，用 **XeLaTeX** 编译 |
 | Word | `word/韩山师范学院本科毕业论文模板.docx` | 样式、页边距、页码、三线表、脚注都已排好 |
 
+编译好的示例见 `preview/main.pdf`（14 页，由仓库 CI 用 XeLaTeX 生成）。
+
 ```
 latex/
 ├── hstc-thesis.cls          页面、字体、标题层次、封面、摘要、目录、参考文献等
