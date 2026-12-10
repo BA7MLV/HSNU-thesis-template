@@ -149,12 +149,13 @@ def style_para(style, line=1.25, before=0, after=0, align="justify",
 
 def run_font(run, cn=SONG, en=TNR, size=None, bold=None, italic=None,
              superscript=False, subscript=False):
-    rPr = run._r.get_or_add_rPr()
-    rFonts = rPr.get_or_add_rFonts()
-    rFonts.set(qn("w:ascii"), en)
-    rFonts.set(qn("w:hAnsi"), en)
-    rFonts.set(qn("w:eastAsia"), cn)
-    rFonts.set(qn("w:cs"), en)
+    if cn is not None or en is not None:
+        rFonts = run._r.get_or_add_rPr().get_or_add_rFonts()
+        if cn is not None:
+            rFonts.set(qn("w:eastAsia"), cn)
+        if en is not None:
+            for attr in ("w:ascii", "w:hAnsi", "w:cs"):
+                rFonts.set(qn(attr), en)
     if size is not None:
         run.font.size = Pt(size)
     if bold is not None:
@@ -173,8 +174,8 @@ def para(doc, style=None, text=None, align=None, first_line_chars=None,
     p = doc.add_paragraph(style=style)
     if text is not None:
         run = p.add_run(text)
-        run_font(run, cn=cn or SONG, en=en or TNR, size=size, bold=bold,
-                 italic=italic)
+        # 没有显式覆盖时，从段落样式继承字体（例如封面黑体、声明楷体）。
+        run_font(run, cn=cn, en=en, size=size, bold=bold, italic=italic)
     if align is not None:
         p.paragraph_format.alignment = {
             "left": WD_ALIGN_PARAGRAPH.LEFT,
