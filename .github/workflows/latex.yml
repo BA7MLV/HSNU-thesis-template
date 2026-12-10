@@ -13,35 +13,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # CI 里没有 Windows 的宋体/黑体/楷体，改用 TeX Live 自带的 Fandol 字体；
-      # 本地交稿仍用 fontset=windows。
-      - name: 切换中文字体（Fandol）
-        run: sed -i 's/fontset=windows/fontset=fandol/' latex/main.tex
-
-      - name: xelatex 编译
+      # CI 里没有 Windows 字体，装等价的开放字体（思源宋体/黑体、文鼎楷体），
+      # 再用 ci/fonts-sim.conf 把 SimSun/SimHei/KaiTi 等字体名指过去，
+      # 于是 main.tex 里的 fontset=windows 不用改，编译的就是最终字体配置。
+      - name: xelatex 编译（宋体/黑体/楷体）
         uses: xu-cheng/latex-action@v4
         with:
+          os: debian
           working_directory: latex
           root_file: main.tex
           latexmk_use_xelatex: true
           args: -interaction=nonstopmode -file-line-error
-          # 诊断用：失败时日志里能看到 ctex 对四级标题的真实定义
+          extra_system_packages: fontconfig fonts-noto-cjk fonts-arphic-ukai fonts-arphic-uming
           pre_compile: |
-            set +e
-            echo "== ctex.sty 中 subsubsubsection 的定义 =="
-            D=$(dirname "$(kpsewhich ctexart.cls)")
-            echo "ctex dir: $D"
-            grep -rn "subsubsubsection" "$D" | head -30
-            echo "== 本仓库 class 中的 levelfoursetup =="
-            grep -n "levelfoursetup" hstc-thesis.cls | head -5
-            true
+            cp "$GITHUB_WORKSPACE/ci/fonts-sim.conf" /etc/fonts/conf.d/99-sim.conf
+            fc-cache -f > /dev/null 2>&1
+            echo "== 字体解析 =="
+            for f in SimSun SimHei KaiTi FangSong; do
+              printf '%-8s -> ' "$f"; fc-match "$f"
+            done
 
       - name: 上传编译日志
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: latex-log
-          path: latex/main.log
+          path: |
+            latex/main.log
+            latex/main.toc
           if-no-files-found: ignore
 
       - name: 上传 PDF
