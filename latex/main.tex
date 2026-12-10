@@ -1,0 +1,142 @@
+%% =====================================================================
+%%  main.tex
+%%  韩山师范学院本科毕业论文 LaTeX 模板（示例论文）
+%%
+%%  编译：xelatex main.tex  （连续编译 2~3 次，以生成目录与交叉引用）
+%%  字体：fontset=windows 使用 Windows 的宋体/黑体/楷体；
+%%        若本机没有这些字体（如 Linux 服务器），改用 fontset=fandol；
+%%        macOS 用户可改为 fontset=mac。
+%% =====================================================================
+\documentclass[fontset=windows]{hstc-thesis}
+
+%% ------------------------- 论文信息（封面用） -------------------------
+\hstcyear{2026}
+\hstctitlezh{基于深度学习的中文文本情感分析方法研究}
+\hstcsubtitle{——以在线评论为应用场景}
+\hstctitleen{Research on Chinese Text Sentiment Analysis Based on Deep
+  Learning: A Case Study of Online Reviews}
+\hstccollege{计算机与信息工程学院}
+\hstcmajor{计算机科学与技术}
+\hstcclass{20221611}
+\hstcauthor{张三}
+\hstcstudentid{2022161101}
+\hstcsupervisor{李四\quad 教授}
+\hstcsignature{电子签}
+\hstcsigndate{2026年5月1日}
+
+\begin{document}
+
+%% ------------------------- 前 置 部 分 -------------------------
+\hstcmakecover               %% 封面（不计页码）
+
+\hstcmakedeclaration         %% 诚信声明（不计页码）
+
+\hstcabstract{%% 中文摘要（300—600 字）
+  随着移动互联网的快速发展，在线评论已成为消费者表达观点和情感的重要载体。如何
+  自动、准确地识别评论文本中的情感倾向，对商家改进产品与服务和消费者决策都具有
+  重要意义。本文以中文在线评论为研究对象，针对评论文本篇幅短、口语化强、情感表达
+  隐晦等特点，构建了基于预训练语言模型与注意力机制相结合的情感分析模型。首先，采用
+  中文预训练模型对评论进行语义编码；其次，引入双向门控循环单元与自注意力机制，以
+  增强模型对上下文语义和关键情感词的建模能力；最后，在公开数据集与自建数据集上
+  进行对比实验。实验结果表明，本文模型的准确率达到 93.6\%，较基线模型提升 4.2 个
+  百分点，验证了所提方法的有效性。
+}{情感分析；深度学习；预训练语言模型；注意力机制；在线评论}
+
+\hstcabstracten{%% 英文摘要（实词 300 左右）
+  With the rapid development of the mobile Internet, online reviews have become
+  an important carrier for consumers to express opinions and emotions. How to
+  automatically and accurately identify the sentiment orientation of review
+  texts is of great significance for merchants to improve products and services
+  as well as for consumers' decision making. Taking Chinese online reviews as
+  the research object, this thesis builds a sentiment analysis model combining
+  a pre-trained language model with an attention mechanism, aiming at the
+  characteristics of short length, strong colloquialism and implicit emotional
+  expression. Firstly, a Chinese pre-trained model is adopted to encode the
+  semantics of reviews. Secondly, a bidirectional gated recurrent unit and a
+  self-attention mechanism are introduced to enhance the modelling of contextual
+  semantics and key emotional words. Finally, comparative experiments are
+  carried out on a public dataset and a self-built dataset. The experimental
+  results show that the accuracy of the proposed model reaches 93.6\%, which is
+  4.2 percentage points higher than that of the baseline model, verifying the
+  effectiveness of the proposed method.
+}{sentiment analysis; deep learning; pre-trained language model;
+  attention mechanism; online reviews}
+
+\hstccontents                %% 目录（只排到二级标题，不计页码）
+
+%% ------------------------- 正 文（页码从 1 开始） -------------------------
+\hstcbodybegin
+\hstcmaketitlebody           %% 正文首页标题（宋体小二）/ 副标题（宋体三号）
+
+\input{chapters/01-introduction}
+\input{chapters/02-related-work}
+\input{chapters/03-method}
+\input{chapters/04-experiment}
+\input{chapters/05-conclusion}
+
+%% ------------------------- 参 考 文 献 -------------------------
+\hstcreferenceheading
+\hstcref{[1] 李航. 统计学习方法[M]. 北京: 清华大学出版社, 2019. 12-38.}
+\hstcref{[2] 张三, 李四, 王五, 等. 基于注意力机制的中文情感分析[J]. 中文信息学报,
+  2023, (37)4: 55-63.}
+\hstcref{[3] DEVLIN J, CHANG M W, LEE K, et al. BERT: Pre-training of deep
+  bidirectional transformers for language understanding[C]//Proceedings of
+  NAACL-HLT. Minneapolis: Association for Computational Linguistics, 2019.
+  4171-4186.}
+\hstcref{[4] 中华人民共和国国家质量监督检验检疫总局. 学位论文编写规则: GB/T
+  7713.1—2006[N]. 北京: 中国标准出版社, 2006-12-05.}
+\hstcref{[5] 王芳. 面向电商评论的情感分析方法研究[D·硕士学位论文]. 广州: 华南
+  理工大学, 2022.}
+\hstcref{[6] 中国互联网络信息中心. 第 55 次中国互联网络发展状况统计报告[EB/OL].
+  \url{https://www.cnnic.net.cn}, 2025-01-17/2025-11-20.}
+\hstcreferenceend
+
+%% ------------------------- 附 录 -------------------------
+\hstcappendixheading{附录}
+\hstcappendixtitle{附录 A\quad 主要符号与缩略语说明}
+\noindent 正文中使用的渐进符号一律采用国家标准 GB 3102.11—93 规定的写法，
+主要符号说明如下。
+
+\vspace{0.5ex}
+\noindent
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule[0.5pt]
+  \zihao{5}符号 & \zihao{5}含义 \\
+  \midrule[0.5pt]
+  \zihao{5}$\mathbf{x}$ & \zihao{5}输入文本的词向量序列 \\
+  \zihao{5}$\alpha_{t}$ & \zihao{5}第 $t$ 个时间步的注意力权重 \\
+  \zihao{5}Acc & \zihao{5}分类准确率 \\
+  \bottomrule[1.5pt]
+\end{tabularx}
+
+\vspace{1ex}
+\hstcappendixtitle{附录 B\quad 核心程序代码}
+\noindent 情感分类模型的训练主循环代码如下。
+
+\vspace{0.5ex}
+{\zihao{-5}
+\begin{verbatim}
+for epoch in range(num_epochs):
+    model.train()
+    for batch in train_loader:
+        logits = model(batch.input_ids, batch.attention_mask)
+        loss = criterion(logits, batch.labels)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+\end{verbatim}}
+
+%% ------------------------- 致 谢 -------------------------
+\hstcacknowledgement
+本论文的完成得到了许多人的帮助。首先感谢我的指导教师李四教授，从选题、方案设计到
+论文修改，李老师都给予了悉心指导，提出了许多宝贵的意见。同时感谢计算机与信息工程
+学院的各位老师四年来的教导，感谢同学们在学习和生活中的帮助与陪伴。最后，感谢我的
+家人一直以来的理解与支持。
+
+\vspace{2cm}
+\begin{flushright}
+  {\zihao{-4}\songti 张三\par}
+  {\zihao{-4}\songti 2026年5月1日\par}
+\end{flushright}
+
+\end{document}

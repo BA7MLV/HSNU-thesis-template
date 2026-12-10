@@ -1,0 +1,42 @@
+name: latex
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  xelatex:
+    name: xelatex 编译校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # CI 里没有 Windows 的宋体/黑体/楷体，改用 TeX Live 自带的 Fandol 字体；
+      # 本地交稿仍用 fontset=windows。
+      - name: 切换中文字体（Fandol）
+        run: sed -i 's/fontset=windows/fontset=fandol/' latex/main.tex
+
+      - name: xelatex 编译
+        uses: xu-cheng/latex-action@v4
+        with:
+          working_directory: latex
+          root_file: main.tex
+          latexmk_use_xelatex: true
+          args: -interaction=nonstopmode -file-line-error
+
+      - name: 上传编译日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: latex-log
+          path: latex/main.log
+          if-no-files-found: ignore
+
+      - name: 上传 PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: thesis-pdf
+          path: latex/main.pdf
+          if-no-files-found: error

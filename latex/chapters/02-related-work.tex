@@ -1,0 +1,47 @@
+%% 第二章 相关理论与技术基础
+\section{相关理论与技术基础}
+
+\subsection{文本表示方法}
+
+文本表示是将自然语言转换为计算机可处理向量的过程。常见方法包括词袋模型、
+词嵌入表示以及基于上下文的动态表示。
+
+\subsubsection{静态词向量}
+
+Word2Vec 通过预测上下文词语的方式学习词向量，能够在低维空间中刻画词语的语义
+相似性，但同一词语在不同语境下只能得到相同的向量表示。
+
+\subsubsection{上下文相关的动态表示}
+
+预训练语言模型通过大规模语料的自监督学习获得通用的语义表示能力，其输出的词向量
+随上下文变化而变化，显著提升了各类下游任务的效果。
+
+\subsection{注意力机制}
+
+注意力机制通过为输入序列的不同位置分配不同权重，使模型能够聚焦于关键信息。给定
+查询向量 $\mathbf{q}$ 与键值矩阵 $\mathbf{K}$、$\mathbf{V}$，缩放点积注意力的
+计算方式为
+
+\begin{equation}
+  \mathrm{Attention}(\mathbf{q}, \mathbf{K}, \mathbf{V})
+  = \mathrm{softmax}\!\left(\frac{\mathbf{q}\mathbf{K}^{\mathrm{T}}}
+  {\sqrt{d_{k}}}\right)\mathbf{V},
+  \label{eq:attn}
+\end{equation}
+
+其中 $d_{k}$ 为键向量的维度，用于防止内积过大导致梯度消失。
+式~\eqref{eq:attn} 是 Transformer 结构的基础运算单元。
+
+\subsection{评价指标}
+
+设真正例、假正例、真负例、假负例的数量分别为 $TP$、$FP$、$TN$、$FN$，则精确率
+$P$、召回率 $R$ 与 $F_{1}$ 值的定义分别为
+
+\begin{equation}
+  P=\frac{TP}{TP+FP},\qquad
+  R=\frac{TP}{TP+FN},\qquad
+  F_{1}=\frac{2PR}{P+R}.
+  \label{eq:f1}
+\end{equation}
+
+分类准确率则定义为 $Acc=(TP+TN)/(TP+FP+TN+FN)$。
