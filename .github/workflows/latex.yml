@@ -13,9 +13,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # CI 里没有 Windows 字体，装等价的开放字体（思源宋体/黑体、文鼎楷体），
-      # 再用 ci/fonts-sim.conf 通过 fontconfig 把 SimSun/SimHei/KaiTi 等
-      # 字体名指过去，于是 main.tex 的 fontset=windows 不用改。
       - name: xelatex 编译（宋体/黑体/楷体）
         uses: xu-cheng/latex-action@v4
         with:
@@ -29,19 +26,20 @@ jobs:
             set +e
             cp "$GITHUB_WORKSPACE/ci/fonts-sim.conf" /etc/fonts/conf.d/99-sim.conf
             fc-cache -f > /dev/null 2>&1
-            echo "== 字体解析 =="
-            for f in SimSun SimHei KaiTi FangSong "Microsoft YaHei"; do
-              printf '%-16s -> ' "$f"; fc-match "$f"
-            done
-            echo "== ctex-fontset-windows.def（去掉许可证头）=="
-            awk 'NR>28' "$(kpsewhich ctex-fontset-windows.def)" | head -70
-            echo "== 探针：fontset=windows =="
-            cat > /tmp/probe2.tex <<'EOF'
-            \documentclass[fontset=windows]{ctexart}
-            \begin{document}x\end{document}
+            echo "== conf.d 内容 =="
+            ls /etc/fonts/conf.d | tail -5
+            echo "== fc-match -v SimSun =="
+            fc-match -v SimSun | grep -E "^  (family|file|fullname):" | head -6
+            echo "== XeTeX 直接按家族名加载 =="
+            cat > /tmp/p3.tex <<'EOF'
+            \documentclass{article}
+            \begin{document}
+            \font\a="SimSun" at 12pt \a 宋
+            \font\b="Noto Serif CJK SC" at 12pt \b 宋
+            \end{document}
             EOF
-            cd /tmp && xelatex -interaction=nonstopmode probe2.tex > /dev/null 2>&1
-            grep -nE "mktextfm|SimSun|simsun|^l\.[0-9]+|^!" probe2.log | head -20
+            cd /tmp && xelatex -interaction=nonstopmode p3.tex > /dev/null 2>&1
+            grep -nE "cannot be found|^l\.[0-9]+|^!|SimSun|Noto" p3.log | head -20
             cd "$GITHUB_WORKSPACE/latex"
             true
 
