@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>韩山师范学院本科毕业论文模板 · 网页预览</title>
+<link rel="stylesheet" href="assets/preview-fonts.css">
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef0f3; color: #1b1d21;
+  font-family: 'HSTC Song Preview', 'Songti SC', 'Noto Serif SC', serif; }
+header { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem .5rem; }
+header h1 { margin: 0 0 .4rem; font-family: 'HSTC Hei Preview', 'Heiti SC', 'Noto Sans SC', sans-serif;
+  font-size: 1.35rem; font-weight: 700; }
+header p { margin: 0; font-size: .9rem; color: #555b66; line-height: 1.6; }
+header a { color: #31538f; }
+main { max-width: 52rem; margin: 0 auto; padding: .75rem 1.25rem 3rem; }
+nav ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 1rem 0; }
+nav a { display: inline-block; padding: .2rem .55rem; border: 1px solid #c9cdd4; border-radius: .3rem;
+  background: #fff; color: #31538f; font-size: .82rem; text-decoration: none; }
+article { background: #fff; border-radius: .4rem; padding: 2.6rem 3rem; margin: 0 0 1.4rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+article h2 { font-family: 'HSTC Hei Preview', 'Heiti SC', 'Noto Sans SC', sans-serif; font-weight: 700;
+  font-size: 1.05rem; margin: 0 0 1.1rem; padding-bottom: .5rem; border-bottom: 1px solid #e3e5e9; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .95rem;
+  line-height: 2.05; tab-size: 4; }
+pre .c { color: #6b7280; font-family: ui-monospace, Menlo, monospace; font-size: .82rem; }
+pre .t { display: block; }
+h2, article { break-inside: avoid; }
+@media (max-width: 640px) { article { padding: 1.4rem 1.1rem; } body { font-size: .95rem; } }
+@media print { body { background: #fff; } header, nav { display: none; } article { box-shadow: none;
+  padding: 0; margin: 0; } }
+</style>
+<header>
+  <h1>韩山师范学院本科毕业论文模板</h1>
+  <p>这里用 Fandol 开源字体在浏览器里预览模板文字。字号、行距以 <a href="../main.pdf">main.pdf</a>
+  为准；交稿请安装宋体、黑体、楷体_GB2312 和 Times New Roman 后，用 LaTeX 或 Word 模板导出 PDF。</p>
+</header>
+<main>
+  <nav><ul><li><a href="#封面与声明">封面与声明</a></li><li><a href="#正文">正文</a></li></ul></nav>
+  <article id="封面与声明"><h2>封面与声明</h2>
+<pre><span class="c">%% =====================================================================</span>
+<span class="c">%%  main.tex</span>
+<span class="c">%%  韩山师范学院本科毕业论文 LaTeX 模板（示例论文）</span>
+<span class="c">%%</span>
+<span class="c">%%  编译：xelatex main.tex  （连续编译 2~3 次，以生成目录与交叉引用）</span>
+<span class="c">%%  字体：自动优先使用规范字体，缺失时使用预览字体并写入日志。</span>
+<span class="c">%%        交稿时建议改为 \documentclass[strictfonts]{hstc-thesis}。</span>
+<span class="c">%% =====================================================================</span>
+\documentclass{hstc-thesis}
+<span class="t"> </span>
+<span class="c">%% ------------------------- 论文信息（封面用） -------------------------</span>
+\hstcyear{2026}
+\hstctitlezh{基于深度学习的中文文本情感分析方法研究}
+\hstcsubtitle{——以在线评论为应用场景}
+\hstctitleen{Research on Chinese Text Sentiment Analysis Based on Deep
+  Learning: A Case Study of Online Reviews}
+\hstccollege{计算机与信息工程学院}
+\hstcmajor{计算机科学与技术}
+\hstcclass{20221611}
+\hstcauthor{张三}
+\hstcstudentid{2022161101}
+\hstcsupervisor{李四\quad 教授}
+\hstcsignature{电子签}
+\hstcsigndate{2026年5月1日}
+<span class="t"> </span>
+\begin{document}
+<span class="t"> </span>
+<span class="c">%% ------------------------- 前 置 部 分 -------------------------</span>
+\hstcmakecover               %% 封面（不计页码）
+<span class="t"> </span>
+\hstcmakedeclaration         %% 诚信声明（不计页码）
+<span class="t"> </span>
+\hstcabstract{%% 中文摘要（300—600 字）
+  随着移动互联网与电子商务的快速发展，在线评论已成为消费者表达观点与情感的重要
+  载体。如何自动、准确地识别评论文本中的情感倾向，对商家改进产品和服务、平台优化
+  推荐以及消费者做出购买决策都具有重要意义。本文以中文在线评论为研究对象，针对
+  评论文本篇幅较短、口语化较强、情感表达较为隐晦等特点，构建了融合预训练语言模型
+  与注意力机制的情感分析模型。首先，采用中文预训练模型对评论进行语义编码，获得
+  上下文相关的动态词向量表示；其次，引入双向门控循环单元与自注意力机制，分别对
+  上下文的时序依赖和关键情感词的权重分布进行建模，从而得到更具判别力的文本表示；
+  再次，结合电商评论的特点设计数据清洗与标注流程，构建了包含两万条评论的中文情感
+  分析数据集；最后，在公开数据集与自建数据集上进行对比实验与消融实验。实验结果
+  表明，本文模型的准确率达到 93.6\%，较基线模型提升 4.2 个百分点，$F_{1}$ 值也
+  有相应提高，验证了所提方法在中文短文本情感分析任务上的有效性。
+}{情感分析；深度学习；预训练语言模型；注意力机制；在线评论}
+<span class="t"> </span>
+\hstcabstracten{%% 英文摘要（实词 300 左右）
+  With the rapid development of the mobile Internet and electronic commerce,
+  online reviews have become an important carrier through which consumers
+  express opinions and emotions. Automatically and accurately identifying the
+  sentiment orientation of review texts is therefore of considerable
+  significance for merchants seeking to improve their products and services,
+  for platforms aiming to optimise recommendation, and for consumers who need
+  to make purchase decisions. Taking Chinese online reviews as the research
+  object, this thesis addresses the characteristics of review texts, namely
+  their short length, strong colloquialism and implicit emotional expression,
+  and constructs a sentiment analysis model that combines a pre-trained
+  language model with an attention mechanism. Firstly, a Chinese pre-trained
+  language model is adopted to encode the semantics of reviews and to obtain
+  dynamic word representations that depend on the surrounding context.
+  Secondly, a bidirectional gated recurrent unit is introduced to capture the
+  temporal dependencies of the context, and a self-attention mechanism is
+  employed to model the weight distribution of key emotional words, so that a
+  text representation with stronger discriminative power can be derived.
+  Thirdly, according to the properties of e-commerce reviews, a data cleaning
+  and annotation procedure is designed, and a Chinese sentiment analysis
+  dataset containing twenty thousand reviews is constructed. The annotated
+  dataset is divided into a training set, a validation set and a test set at a
+  ratio of eight to one to one, and the sentiment polarity of each review is
+  annotated independently by three graduate students, with disagreements
+  resolved through discussion so that the consistency of the labels can be
+  guaranteed. Finally, comparative experiments and ablation experiments are
+  carried out on a public dataset and on the self-built dataset, in which
+  precision, recall, the F1 value and accuracy are adopted as the evaluation
+  metrics, and all models are trained under identical experimental settings so
+  that a fair comparison can be made. The experimental results show that the
+  accuracy of the proposed model reaches 93.6\%, which is 4.2 percentage
+  points higher than that of the baseline model, and that the $F_{1}$ value
+  improves correspondingly. The ablation results further indicate that the
+  self-attention layer contributes most to the accuracy, whereas the
+  bidirectional encoder plays a more important role for long narrative reviews.
+  These findings verify the effectiveness of the proposed method for Chinese
+  short-text sentiment analysis and provide a reference for the application of
+  deep learning models to the analysis of online reviews. From the practical
+  point of view, the proposed model can be deployed as a component of an
+  e-commerce platform to monitor customer feedback in real time, and the
+  attention weights offer a certain degree of interpretability for the decision
+  made by the model. Nevertheless, the scale of the self-built dataset is still
+  limited, and the annotation of implicit sentiment remains difficult, so the
+  model may be less reliable for reviews that contain irony, metaphor or mixed
+  polarity. In addition, multimodal information, such as the images attached to
+  reviews, is not considered in the present study. Future work will therefore
+  focus on expanding the domain-specific dataset, on introducing multimodal
+  features, and on compressing the model so that it can be deployed on
+  resource-constrained devices.
+}{sentiment analysis; deep learning; pre-trained language model;
+  attention mechanism; online reviews}
+<span class="t"> </span>
+\hstccontents                %% 目录（只排到二级标题，不计页码）
+<span class="t"> </span>
+<span class="c">%% ------------------------- 正 文（页码从 1 开始） -------------------------</span>
+\hstcbodybegin
+\hstcmaketitlebody           %% 正文首页标题（宋体小二）/ 副标题（宋体三号）
+<span class="t"> </span>
+\input{chapters/01-introduction}
+\input{chapters/02-related-work}
+\input{chapters/03-method}
+\input{chapters/04-experiment}
+\input{chapters/05-conclusion}
+<span class="t"> </span>
+<span class="c">%% ------------------------- 参 考 文 献 -------------------------</span>
+\hstcreferenceheading
+\hstcref{[1] 李航. 统计学习方法[M]. 北京: 清华大学出版社, 2019. 12-38.}
+\hstcref{[2] 张三, 李四, 王五, 等. 基于注意力机制的中文情感分析[J]. 中文信息学报,
+  2023, (37)4: 55-63.}
+\hstcref{[3] 李四. 中文情感分析研究的现状与趋势[N]. 中国社会科学报, 2024-05-16.}
+\hstcref{[4] 王五. 面向电商评论的情感分类方法[A]. 见: 赵六. 中国计算语言学大会
+  论文集[C]. 北京: 科学出版社, 2023. 120-128.}
+\hstcref{[5] 王芳. 面向电商评论的情感分析方法研究[D·硕士学位论文]. 广州: 华南
+  理工大学, 2022.}
+\hstcref{[6] 中国互联网络信息中心. 第 55 次中国互联网络发展状况统计报告[EB/OL].
+  \url{https://www.cnnic.net.cn}, 2025-01-17/2025-11-20.}
+\hstcreferenceend
+<span class="t"> </span>
+<span class="c">%% ------------------------- 附 录 -------------------------</span>
+\hstcappendixheading{附录}
+\hstcappendixtitle{附 录 A}{主要符号与缩略语说明}
+\noindent 正文中使用的渐进符号一律采用国家标准 GB 3102.11—93 规定的写法，
+主要符号说明见下表。
+<span class="t"> </span>
+\begin{table}[htbp]
+  \hstctablehead{主要符号说明表}
+  \centering
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule[0.5pt]
+  \zihao{5}符号 &amp; \zihao{5}含义 \\
+  \midrule[0.5pt]
+  \zihao{5}$\mathbf{x}$ &amp; \zihao{5}输入文本的词向量序列 \\
+  \zihao{5}$\alpha_{t}$ &amp; \zihao{5}第 $t$ 个时间步的注意力权重 \\
+  \zihao{5}Acc &amp; \zihao{5}分类准确率 \\
+    \bottomrule[1.5pt]
+  \end{tabularx}
+\end{table}
+<span class="t"> </span>
+\hstcappendixtitle{附 录 B}{核心程序代码}
+\noindent 情感分类模型的训练主循环代码如下。
+<span class="t"> </span>
+\vspace{0.5ex}
+{\zihao{-5}
+\begin{verbatim}
+for epoch in range(num_epochs):
+    model.train()
+    for batch in train_loader:
+        logits = model(batch.input_ids, batch.attention_mask)
+        loss = criterion(logits, batch.labels)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+\end{verbatim}}
+<span class="t"> </span>
+<span class="c">%% ------------------------- 致 谢 -------------------------</span>
+\hstcacknowledgement
+本论文的完成得到了许多人的帮助。首先感谢我的指导教师李四教授，从选题、方案设计到
+论文修改，李老师都给予了悉心指导，提出了许多宝贵的意见。同时感谢计算机与信息工程
+学院的各位老师四年来的教导，感谢同学们在学习和生活中的帮助与陪伴。最后，感谢我的
+家人一直以来的理解与支持。
+<span class="t"> </span>
+\vspace{2cm}
+\begin{flushright}
+  {\zihao{-4}\songti 张三\par}
+  {\zihao{-4}\songti 2026年5月1日\par}
+\end{flushright}
+<span class="t"> </span>
+\end{document}</pre>
+</article><article id="正文"><h2>正文</h2>
+<pre><span class="c">%% 第一章 绪论</span>
+\section{绪论}
+<span class="t"> </span>
+\subsection{研究背景与意义}
+<span class="t"> </span>
+随着移动互联网和电子商务的快速发展，网络购物已成为人们日常消费的重要方式。消费者
+在购买商品或服务后，往往会在电商平台、社交媒体上发布评论，表达自己的使用体验和
+情感倾向\footnote{本研究中“在线评论”指用户在电商平台上发布的、针对具体商品或服务的
+文字评价，不含图片与视频。}。这些评论中蕴含着丰富的用户意见，对商家改进产品、平台
+优化推荐以及消费者做出购买决策都具有重要的参考价值。
+<span class="t"> </span>
+然而，在线评论数量巨大且增长迅速，人工阅读和分析已不现实，必须借助自然语言处理
+技术实现自动化的情感分析。中文评论具有表述简洁、口语化强、情感表达隐晦等特点，
+使得通用的情感分析方法难以取得理想效果。因此，研究面向中文短文本的高效情感分析
+方法具有重要的理论意义和应用价值。
+<span class="t"> </span>
+\subsection{国内外研究现状}
+<span class="t"> </span>
+\subsubsection{基于词典与规则的方法}
+<span class="t"> </span>
+早期的研究主要依赖人工构建的情感词典和分类规则。这类方法可解释性强、计算开销小，
+但对词典的覆盖度和领域迁移能力依赖较大，难以处理反讽、隐喻等复杂表达。
+<span class="t"> </span>
+\subsubsection{基于机器学习与深度学习的方法}
+<span class="t"> </span>
+随着深度学习的发展，循环神经网络、卷积神经网络等模型被广泛用于文本情感分类，
+预训练语言模型的出现进一步提升了模型的语义表示能力。
+<span class="t"> </span>
+\subsubsection{存在的问题}
+<span class="t"> </span>
+现有研究仍存在以下不足：
+<span class="t"> </span>
+（1）中文评论文本较短，上下文信息有限，模型容易出现过拟合；
+<span class="t"> </span>
+（2）面向特定领域的标注数据稀缺，模型跨领域泛化能力不足；
+<span class="t"> </span>
+（3）注意力机制的可解释性尚未得到充分利用。
+<span class="t"> </span>
+\subsection{研究内容与论文结构}
+<span class="t"> </span>
+本文围绕中文在线评论的情感分析展开研究，主要工作包括：
+<span class="t"> </span>
+（1）构建面向电商评论的中文情感分析数据集，并完成数据清洗与标注；
+<span class="t"> </span>
+（2）设计融合预训练语言模型与自注意力机制的情感分类模型；
+<span class="t"> </span>
+（3）在公开数据集与自建数据集上进行对比实验与消融实验。
+<span class="t"> </span>
+全文共分五章：第一章为绪论；第二章介绍相关理论与技术基础；第三章给出模型设计；
+第四章进行实验与分析；第五章总结全文并展望后续工作。
+<span class="c">%% 第二章 相关理论与技术基础</span>
+\section{相关理论与技术基础}
+<span class="t"> </span>
+\subsection{文本表示方法}
+<span class="t"> </span>
+文本表示是将自然语言转换为计算机可处理向量的过程。常见方法包括词袋模型、
+词嵌入表示以及基于上下文的动态表示。
+<span class="t"> </span>
+\subsubsection{静态词向量}
+<span class="t"> </span>
+Word2Vec 通过预测上下文词语的方式学习词向量，能够在低维空间中刻画词语的语义
+相似性，但同一词语在不同语境下只能得到相同的向量表示。
+<span class="t"> </span>
+\subsubsection{上下文相关的动态表示}
+<span class="t"> </span>
+预训练语言模型通过大规模语料的自监督学习获得通用的语义表示能力，其输出的词向量
+随上下文变化而变化，显著提升了各类下游任务的效果。
+<span class="t"> </span>
+\subsection{注意力机制}
+<span class="t"> </span>
+注意力机制通过为输入序列的不同位置分配不同权重，使模型能够聚焦于关键信息。给定
+查询向量 $\mathbf{q}$ 与键值矩阵 $\mathbf{K}$、$\mathbf{V}$，缩放点积注意力的
+计算方式为
+<span class="t"> </span>
+\begin{equation}
+  \mathrm{Attention}(\mathbf{q}, \mathbf{K}, \mathbf{V})
+  = \mathrm{softmax}\!\left(\frac{\mathbf{q}\mathbf{K}^{\mathrm{T}}}
+  {\sqrt{d_{k}}}\right)\mathbf{V},
+  \label{eq:attn}
+\end{equation}
+<span class="t"> </span>
+其中 $d_{k}$ 为键向量的维度，用于防止内积过大导致梯度消失。
+式~\eqref{eq:attn} 是 Transformer 结构的基础运算单元。
+<span class="t"> </span>
+\subsection{评价指标}
+<span class="t"> </span>
+设真正例、假正例、真负例、假负例的数量分别为 $TP$、$FP$、$TN$、$FN$，则精确率
+$P$、召回率 $R$ 与 $F_{1}$ 值的定义分别为
+<span class="t"> </span>
+\begin{equation}
+  P=\frac{TP}{TP+FP},\qquad
+  R=\frac{TP}{TP+FN},\qquad
+  F_{1}=\frac{2PR}{P+R}.
+  \label{eq:f1}
+\end{equation}
+<span class="t"> </span>
+分类准确率则定义为 $Acc=(TP+TN)/(TP+FP+TN+FN)$。
+<span class="c">%% 第三章 模型设计</span>
+\section{模型设计}
+<span class="t"> </span>
+\subsection{总体结构}
+<span class="t"> </span>
+本文提出的情感分析模型由输入表示层、语义编码层、注意力层与分类层四部分组成，
+整体结构如图~\ref{fig:framework} 所示。
+<span class="t"> </span>
+\begin{figure}[htbp]
+  \centering
+  \fbox{\parbox[c][4.5cm][c]{0.72\textwidth}{\centering
+    \zihao{5}（此处插入图片）}}
+  \caption{情感分析模型总体结构图}
+  \label{fig:framework}
+\end{figure}
+<span class="t"> </span>
+\subsection{语义编码层}
+<span class="t"> </span>
+\subsubsection{输入表示}
+<span class="t"> </span>
+输入文本首先经过分词与截断，得到长度固定的词序列，再由预训练模型映射为词向量
+序列 $\mathbf{X}=\{\mathbf{x}_{1},\mathbf{x}_{2},\dots,\mathbf{x}_{n}\}$。
+<span class="t"> </span>
+\subsubsection{上下文编码}
+<span class="t"> </span>
+\subsubsubsection{前向与后向状态拼接}
+<span class="t"> </span>
+设前向隐藏状态为 $\overrightarrow{\mathbf{h}}_{t}$、后向隐藏状态为
+$\overleftarrow{\mathbf{h}}_{t}$，则第 $t$ 个时间步的隐藏状态由二者拼接得到。
+<span class="t"> </span>
+采用双向门控循环单元对词向量序列进行编码，得到隐藏状态序列
+$\mathbf{H}=\{\mathbf{h}_{1},\mathbf{h}_{2},\dots,\mathbf{h}_{n}\}$，
+从而同时利用前向与后向的上下文信息。
+<span class="t"> </span>
+\subsubsection{注意力池化}
+<span class="t"> </span>
+为突出关键情感词的作用，在隐藏状态序列上引入自注意力机制，得到文本表示
+<span class="t"> </span>
+\begin{equation}
+  \mathbf{s}=\sum_{t=1}^{n}\alpha_{t}\mathbf{h}_{t},\qquad
+  \alpha_{t}=\frac{\exp(\mathbf{w}^{\mathrm{T}}\tanh(\mathbf{W}\mathbf{h}_{t}))}
+  {\sum_{j=1}^{n}\exp(\mathbf{w}^{\mathrm{T}}\tanh(\mathbf{W}\mathbf{h}_{j}))},
+  \label{eq:attn-pool}
+\end{equation}
+<span class="t"> </span>
+其中 $\mathbf{W}$ 与 $\mathbf{w}$ 为可训练参数，$\alpha_{t}$ 为第 $t$ 个
+时间步的注意力权重。
+<span class="t"> </span>
+\subsection{数据预处理}
+<span class="t"> </span>
+数据预处理包括以下四个步骤：
+<span class="t"> </span>
+（1）去除重复评论与广告文本；
+<span class="t"> </span>
+（2）采用 jieba 分词工具进行分词，并去除停用词；
+<span class="t"> </span>
+（3）将情感极性划分为正向与负向两类；
+<span class="t"> </span>
+（4）按 8:1:1 的比例划分训练集、验证集与测试集。
+<span class="t"> </span>
+其中第（2）步的分词结果直接决定后续词向量的质量，因此针对领域新词补充了自定义
+词典。
+<span class="t"> </span>
+对于步骤（1），需要处理的数据问题主要有：
+<span class="t"> </span>
+① 同一用户对同一商品的重复评论；
+<span class="t"> </span>
+② 含有联系方式、促销链接的广告文本。
+<span class="t"> </span>
+\subsection{模型训练}
+<span class="t"> </span>
+模型训练采用交叉熵损失函数，并使用 Adam 优化器更新参数。为防止过拟合，训练过程中
+使用 dropout 与早停策略。部分重要的超参数设置见附录~A。
+<span class="c">%% 第四章 实验与分析</span>
+\section{实验与分析}
+<span class="t"> </span>
+\subsection{实验环境与数据集}
+<span class="t"> </span>
+实验在配备 NVIDIA RTX 3090 显卡的服务器上完成，深度学习框架为 PyTorch。
+实验数据由公开的中文情感分析数据集与自建电商评论数据集两部分组成，规模见表~\ref{tab:data}。
+<span class="t"> </span>
+\begin{table}[htbp]
+  \hstctablehead[计量单位：条]{实验数据集规模统计表}
+  \label{tab:data}
+  \centering
+  \begin{tabularx}{\linewidth}{@{}l*{3}{&gt;{\centering\arraybackslash}X}@{}}
+    \toprule[1.5pt]
+    \zihao{5}数据集 &amp; \zihao{5}训练集 &amp; \zihao{5}验证集 &amp; \zihao{5}测试集 \\
+    \midrule[0.5pt]
+    \zihao{5}公开数据集 &amp; \zihao{5}12\,000 &amp; \zihao{5}1\,500 &amp; \zihao{5}1\,500 \\
+    \zihao{5}自建数据集 &amp; \zihao{5}8\,000 &amp; \zihao{5}1\,000 &amp; \zihao{5}1\,000 \\
+    \zihao{5}合计 &amp; \zihao{5}20\,000 &amp; \zihao{5}2\,500 &amp; \zihao{5}2\,500 \\
+    \bottomrule[1.5pt]
+  \end{tabularx}
+<span class="t"> </span>
+  \vspace{0.5ex}
+  {\zihao{5}数据来源：作者整理。}
+\end{table}
+<span class="t"> </span>
+需要“表号居左、表名居中、计量单位居右”的三段式表头时，可按如下方式排版：
+<span class="t"> </span>
+\begin{table}[htbp]
+  \hstctablehead[计量单位：人]{2026 届各专业毕业生人数统计表}
+  \centering
+  \begin{tabularx}{\linewidth}{@{}l*{3}{&gt;{\centering\arraybackslash}X}@{}}
+    \toprule[1.5pt]
+    \zihao{5}专业 &amp; \zihao{5}男生 &amp; \zihao{5}女生 &amp; \zihao{5}合计 \\
+    \midrule[0.5pt]
+    \zihao{5}计算机科学与技术 &amp; \zihao{5}86 &amp; \zihao{5}74 &amp; \zihao{5}160 \\
+    \zihao{5}软件工程 &amp; \zihao{5}92 &amp; \zihao{5}68 &amp; \zihao{5}160 \\
+    \bottomrule[1.5pt]
+  \end{tabularx}
+\end{table}
+<span class="t"> </span>
+\subsection{对比实验}
+<span class="t"> </span>
+为验证所提模型的有效性，将其与三种基线模型进行对比，结果见表~\ref{tab:result}。
+<span class="t"> </span>
+\begin{table}[htbp]
+  \hstctablehead{不同模型的实验结果对比表}
+  \label{tab:result}
+  \centering
+  \begin{tabularx}{\linewidth}{@{}l*{3}{&gt;{\centering\arraybackslash}X}@{}}
+    \toprule[1.5pt]
+    \zihao{5}模型 &amp; \zihao{5}准确率/\% &amp; \zihao{5}$F_{1}$值/\% &amp; \zihao{5}训练时长/s \\
+    \midrule[0.5pt]
+    \zihao{5}TextCNN &amp; \zihao{5}87.3 &amp; \zihao{5}86.5 &amp; \zihao{5}126 \\
+    \zihao{5}BiGRU &amp; \zihao{5}89.4 &amp; \zihao{5}88.7 &amp; \zihao{5}153 \\
+    \zihao{5}BERT &amp; \zihao{5}92.1 &amp; \zihao{5}91.6 &amp; \zihao{5}308 \\
+    \zihao{5}本文模型 &amp; \zihao{5}93.6 &amp; \zihao{5}93.2 &amp; \zihao{5}325 \\
+    \bottomrule[1.5pt]
+  \end{tabularx}
+\end{table}
+<span class="t"> </span>
+由表~\ref{tab:result} 可见，本文模型在准确率与 $F_{1}$ 值上均优于基线模型，
+但训练时长略有增加。
+<span class="t"> </span>
+\subsection{消融实验}
+<span class="t"> </span>
+为分析各模块的贡献，分别去除自注意力层与双向编码结构进行消融实验。结果表明，
+自注意力层对准确率的贡献最大，去除后准确率下降 2.1 个百分点。
+<span class="t"> </span>
+\subsection{结果分析}
+<span class="t"> </span>
+实验结果表明，预训练语言模型提供的通用语义表示与注意力机制带来的关键信息选择
+能力可以相互补充。当评论长度较短时，自注意力层的作用更加明显；而当评论包含较长
+的叙述性内容时，双向编码结构更为重要。
+<span class="c">%% 第五章 结论</span>
+\section{结论}
+<span class="t"> </span>
+\subsection{工作总结}
+<span class="t"> </span>
+本文针对中文在线评论的情感分析问题，构建了融合预训练语言模型与自注意力机制的
+情感分类模型，并完成了数据集构建、模型实现与对比实验。实验结果表明，所提模型的
+准确率达到 93.6\%，优于三种基线模型，验证了方法在中文短文本情感分析任务上的
+有效性。
+<span class="t"> </span>
+\subsection{不足与展望}
+<span class="t"> </span>
+本文工作仍存在以下不足：一是自建数据集的规模有限，标注一致性有待进一步提高；
+二是模型未考虑评论中图文结合的多模态信息。后续工作将从扩充领域数据集、引入多模态
+特征以及模型轻量化部署三个方面继续深入。</pre>
+</article>
+</main>
+</html>
