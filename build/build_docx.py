@@ -697,7 +697,7 @@ def build_body(doc):
     h(2, "3.2 实验数据集与结果")
     body("实验数据由公开的中文情感分析数据集与自建电商评论数据集两部分组成，规模见"
          "表 1。")
-    p = table_head(doc, "实验数据集规模统计表")
+    p = table_head(doc, "实验数据集规模统计表", "计量单位：条")
     p.paragraph_format.keep_with_next = True
     three_line_table(
         doc,
