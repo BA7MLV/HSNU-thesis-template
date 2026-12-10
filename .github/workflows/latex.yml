@@ -32,6 +32,16 @@ jobs:
             for f in SimSun SimHei KaiTi FangSong; do
               printf '%-8s -> ' "$f"; fc-match "$f"
             done
+            echo "== ctex-fontset-windows.def =="
+            sed -n '1,40p' "$(kpsewhich ctex-fontset-windows.def)"
+            echo "== 探针：fontspec 直接用 SimSun =="
+            cat > /tmp/probe.tex <<'EOF'
+            \documentclass{ctexart}
+            \setCJKmainfont{SimSun}[BoldFont=SimHei, ItalicFont=KaiTi]
+            \begin{document}probe 宋体测试\end{document}
+            EOF
+            (cd /tmp && xelatex -interaction=nonstopmode probe.tex 2>&1 | tail -12)
+            true
 
       - name: 上传编译日志
         if: always()
