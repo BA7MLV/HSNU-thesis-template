@@ -1,0 +1,115 @@
+name: latex
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  xelatex:
+    name: xelatex 编译校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 和本地使用同一份字体配置；CI 只安装开源预览字体。
+      - name: xelatex 编译及预览字体校验
+        uses: xu-cheng/latex-action@v4
+        with:
+          os: debian
+          working_directory: latex
+          root_file: main.tex
+          latexmk_use_xelatex: true
+          args: -interaction=nonstopmode -file-line-error
+          extra_system_packages: curl fontconfig fonts-arphic-gkai00mp poppler-utils
+          pre_compile: |
+            # 独立简体 OTF，不用 XeLaTeX 转出后可能标为 JP 的多地区字体集合。
+            fontdir="$HOME/.local/share/fonts/hsnu-preview"
+            mkdir -p "$fontdir"
+            upstream=https://raw.githubusercontent.com/notofonts/noto-cjk
+            sans="$upstream/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/SimplifiedChinese"
+            serif="$upstream/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif/OTF/SimplifiedChinese"
+            for weight in Regular Bold; do
+              file="NotoSansCJKsc-$weight.otf"
+              curl -fsSL --retry 3 --max-time 90 "$sans/$file" -o "$fontdir/$file" || exit 1
+            done
+            file=NotoSerifCJKsc-Regular.otf
+            curl -fsSL --retry 3 --max-time 90 "$serif/$file" -o "$fontdir/$file" || exit 1
+            fc-cache -f "$fontdir"
+          post_compile: |
+            pdffonts main.pdf | tee main.fonts.txt
+            for font in NotoSerifCJKsc-Regular NotoSansCJKsc-Bold GBZenKai-Medium TeXGyreTermes; do
+              grep -Fq "$font" main.fonts.txt || exit 1
+            done
+            if grep -Ei 'Noto(Sans|Serif)CJK(jp|kr|tc|hk)' main.fonts.txt; then exit 1; fi
+            if grep -F 'Missing character:' main.log; then exit 1; fi
+
+      - name: 上传编译日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: latex-log
+          path: |
+            latex/main.log
+            latex/main.toc
+            latex/main.fonts.txt
+          if-no-files-found: ignore
+
+      - name: 上传 PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: thesis-pdf
+          path: latex/main.pdf
+          if-no-files-found: error
+
+  word:
+    name: Word 转 PDF 校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 LibreOffice 与开源预览字体
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libreoffice-writer fontconfig poppler-utils fonts-liberation \
+            fonts-noto-cjk fonts-arphic-gkai00mp
+          sudo install -m 644 ci/70-hstc-fonts.conf /etc/fonts/conf.d/70-hstc-fonts.conf
+
+      - name: docx 转 pdf
+        run: |
+          cd word
+          soffice --headless --convert-to pdf --outdir . "韩山师范学院本科毕业论文模板.docx"
+          pdffonts "韩山师范学院本科毕业论文模板.pdf" | tee word.fonts.txt
+          for font in NotoSerifCJKsc-Regular NotoSansCJKsc-Bold GBZenKai-Medium LiberationSerif; do
+            grep -Fq "$font" word.fonts.txt || exit 1
+          done
+          if grep -Ei 'Noto(Sans|Serif)CJK(jp|kr|tc|hk)' word.fonts.txt; then exit 1; fi
+          pdftotext -f 1 -l 1 "韩山师范学院本科毕业论文模板.pdf" cover.txt
+          grep -Fq '韩山师范学院教务部制' cover.txt
+          # LibreOffice 会跨页共享字体资源；按诚信声明的实际文字核对楷体。
+          pdftohtml -xml -i -stdout -f 2 -l 2 "韩山师范学院本科毕业论文模板.pdf" > declaration.xml
+          python3 - <<'PY'
+          from xml.etree import ElementTree as ET
+
+          page = ET.parse('declaration.xml').find('page')
+          fonts = {font.get('id'): font.get('family') for font in page.findall('fontspec')}
+          runs = [(''.join(run.itertext()), fonts[run.get('font')]) for run in page.findall('text')]
+          if '诚信声明' not in ''.join(text for text, _ in runs).replace(' ', ''):
+              raise SystemExit('第 2 页未找到诚信声明标题')
+          for text, font in runs:
+              if any('\u4e00' <= char <= '\u9fff' for char in text) and 'GBZenKai-Medium' not in font:
+                  raise SystemExit(f'诚信声明的中文未用简体楷体：{text} ({font})')
+          PY
+
+      - name: 上传 PDF
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: word-pdf
+          path: |
+            word/*.pdf
+            word/word.fonts.txt
+            word/declaration.xml
+          if-no-files-found: error

@@ -1,0 +1,74 @@
+%% 第四章 实验与分析
+\section{实验与分析}
+
+\subsection{实验环境与数据集}
+
+实验在配备 NVIDIA RTX 3090 显卡的服务器上完成，深度学习框架为 PyTorch。
+实验数据由公开的中文情感分析数据集与自建电商评论数据集两部分组成，规模见表~\ref{tab:data}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{实验数据集规模统计表}
+  \label{tab:data}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule[1.5pt]
+    \zihao{5}数据集 & \zihao{5}训练集 & \zihao{5}验证集 & \zihao{5}测试集 \\
+    \midrule[0.5pt]
+    \zihao{5}公开数据集 & \zihao{5}12\,000 & \zihao{5}1\,500 & \zihao{5}1\,500 \\
+    \zihao{5}自建数据集 & \zihao{5}8\,000 & \zihao{5}1\,000 & \zihao{5}1\,000 \\
+    \zihao{5}合计 & \zihao{5}20\,000 & \zihao{5}2\,500 & \zihao{5}2\,500 \\
+    \bottomrule[1.5pt]
+  \end{tabular}
+
+  \vspace{0.5ex}
+  {\zihao{5}数据来源：作者整理。}
+\end{table}
+
+需要“表号居左、表名居中、计量单位居右”的三段式表头时，可按如下方式排版：
+
+\begin{table}[htbp]
+  \hstctablehead[计量单位：人]{2026 届各专业毕业生人数统计表}
+  \centering
+  \begin{tabular}{@{}lccc@{}}
+    \toprule[1.5pt]
+    \zihao{5}专业 & \zihao{5}男生 & \zihao{5}女生 & \zihao{5}合计 \\
+    \midrule[0.5pt]
+    \zihao{5}计算机科学与技术 & \zihao{5}86 & \zihao{5}74 & \zihao{5}160 \\
+    \zihao{5}软件工程 & \zihao{5}92 & \zihao{5}68 & \zihao{5}160 \\
+    \bottomrule[1.5pt]
+  \end{tabular}
+\end{table}
+
+\subsection{对比实验}
+
+为验证所提模型的有效性，将其与三种基线模型进行对比，结果见表~\ref{tab:result}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{不同模型的实验结果对比表}
+  \label{tab:result}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule[1.5pt]
+    \zihao{5}模型 & \zihao{5}准确率/\% & \zihao{5}$F_{1}$值/\% & \zihao{5}训练时长/s \\
+    \midrule[0.5pt]
+    \zihao{5}TextCNN & \zihao{5}87.3 & \zihao{5}86.5 & \zihao{5}126 \\
+    \zihao{5}BiGRU & \zihao{5}89.4 & \zihao{5}88.7 & \zihao{5}153 \\
+    \zihao{5}BERT & \zihao{5}92.1 & \zihao{5}91.6 & \zihao{5}308 \\
+    \zihao{5}本文模型 & \zihao{5}93.6 & \zihao{5}93.2 & \zihao{5}325 \\
+    \bottomrule[1.5pt]
+  \end{tabular}
+\end{table}
+
+由表~\ref{tab:result} 可见，本文模型在准确率与 $F_{1}$ 值上均优于基线模型，
+但训练时长略有增加。
+
+\subsection{消融实验}
+
+为分析各模块的贡献，分别去除自注意力层与双向编码结构进行消融实验。结果表明，
+自注意力层对准确率的贡献最大，去除后准确率下降 2.1 个百分点。
+
+\subsection{结果分析}
+
+实验结果表明，预训练语言模型提供的通用语义表示与注意力机制带来的关键信息选择
+能力可以相互补充。当评论长度较短时，自注意力层的作用更加明显；而当评论包含较长
+的叙述性内容时，双向编码结构更为重要。
