@@ -22,7 +22,21 @@ jobs:
           root_file: main.tex
           latexmk_use_xelatex: true
           args: -interaction=nonstopmode -file-line-error
-          extra_system_packages: fontconfig fonts-noto-cjk fonts-arphic-gkai00mp poppler-utils
+          extra_system_packages: curl fontconfig fonts-arphic-gkai00mp poppler-utils
+          pre_compile: |
+            # 独立简体 OTF，不用 XeLaTeX 转出后可能标为 JP 的多地区字体集合。
+            fontdir="$HOME/.local/share/fonts/hsnu-preview"
+            mkdir -p "$fontdir"
+            upstream=https://raw.githubusercontent.com/notofonts/noto-cjk
+            sans="$upstream/523d033d6cb47f4a80c58a35753646f5c3608a78/Sans/OTF/SimplifiedChinese"
+            serif="$upstream/9b0f1436e455d902de067a2501422e5dc71ad16b/Serif/OTF/SimplifiedChinese"
+            for weight in Regular Bold; do
+              file="NotoSansCJKsc-$weight.otf"
+              curl -fsSL --retry 3 --max-time 90 "$sans/$file" -o "$fontdir/$file" || exit 1
+            done
+            file=NotoSerifCJKsc-Regular.otf
+            curl -fsSL --retry 3 --max-time 90 "$serif/$file" -o "$fontdir/$file" || exit 1
+            fc-cache -f "$fontdir"
           post_compile: |
             pdffonts main.pdf | tee main.fonts.txt
             for font in NotoSerifCJKsc-Regular NotoSansCJKsc-Bold GBZenKai-Medium TeXGyreTermes; do

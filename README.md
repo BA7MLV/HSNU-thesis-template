@@ -42,7 +42,7 @@ xelatex main.tex        # 目录与交叉引用需要第二遍
 
 用 `xelatex -halt-on-error main.tex` 编译两遍。缺少原字体或有字符无法排印时会报错；普通「楷体（KaiTi）」也不等于「楷体_GB2312」。以往的 `fontset=windows`、`fontset=mac`、`fontset=fandol` 仍可显式使用，但不要与 `strictfonts` 混用。
 
-仓库不分发专有字体文件。两套模板的 CI 预览使用明确面向简体中文的 Noto Serif CJK SC、Noto Sans CJK SC 和文鼎简体楷体（AR PL KaitiM GB）；西文分别使用 TeX Gyre Termes 和 Liberation Serif。LaTeX 本机还可使用系统 `SC` 字族或 TeX Live 的 Fandol 预览。可用 `pdffonts main.pdf` 查看导出 PDF 实际嵌入的字体，而不只看模板声明的字体名。除特殊需要，论文文字使用简体中文。
+仓库不分发专有字体文件。两套模板的 CI 预览使用明确面向简体中文的 Noto Serif CJK SC、Noto Sans CJK SC 和文鼎简体楷体（AR PL KaitiM GB）；西文分别使用 TeX Gyre Termes 和 Liberation Serif。LaTeX 优先建议安装 Noto 的独立简体 `OTF`（非多地区集合），也可使用系统 `SC` 字族或 TeX Live 的 Fandol 预览。可用 `pdffonts main.pdf` 查看导出 PDF 实际嵌入的字体，而不只看模板声明的字体名。除特殊需要，论文文字使用简体中文。
 
 论文信息集中填在 `main.tex` 顶部，封面与正文标题自动生成：
 
