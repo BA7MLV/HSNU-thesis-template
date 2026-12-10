@@ -141,18 +141,38 @@ python3 build/build_docx.py
 
 ## 五、校验状态
 
-| 部分 | 已做 | 未做 |
-| --- | --- | --- |
-| LaTeX | `check_latex.py` 解析校验：括号平衡、环境配对、42 个自定义命令的参数个数、`\input` 目标、数学模式；并用 8 个注入错误的用例验证过脚本本身能报错 | 真实 `xelatex` 编译（沙箱内装不上 TeX，见下） |
-| Word | OOXML 结构校验：分节与页码域、`footnotes.xml` 部件与关系、`TOC1/TOC2` 样式 ID、页面尺寸与页边距数值、样式清单 | 在 Word 中打开查看实际渲染 |
+| 部分 | 结果 |
+| --- | --- |
+| LaTeX | ✅ **CI 真实编译通过**：`.github/workflows/latex.yml` 用 `xu-cheng/latex-action@v4` 跑 xelatex（TeX Live 2026 + Fandol 字体），产物 13 页、`main.pdf` 与 `main.log` 作为 artifact 上传 |
+| LaTeX 内容核对 | 用 OCR 逐页核对：封面、诚信声明、中英文摘要、目录（一、二级标题 + 页码 1–8）、四级标题 `3.2.2.1`、页末注 ①、公式 (1)(2)(3)、三线表、图 1 题注、参考文献 6 条、附录 A/B、致谢 |
+| Word | ⚠️ 只做 OOXML 结构校验（分节与页码域、`footnotes.xml` 部件与关系、`TOC1/TOC2` 样式 ID、页面尺寸与页边距、样式清单），尚未在 Word 中打开渲染 |
+| 静态校验 | `build/check_latex.py`：括号/环境配对、43 个自定义命令的参数个数、`\input` 目标；并用 8 个注入错误的用例验证脚本本身会报错 |
 
-沙箱内无法获得 TeX 引擎的实测结论：`apt` 无 root 权限（`/var/lib/apt/lists` 不可写）、
-`curl`/`wget` 被沙箱策略禁止、PyPI 上没有 TeX 发行版（`tectonic`、`texlive`、
-`miktex` 等均无匹配包）。
+### CI 怎么跑
 
-**要拿到"真编译"证据，最省事的是推到 GitHub 后用 CI 编译**：
-`.github/workflows/latex.yml` 里用 `xu-cheng/latex-action` 跑 `xelatex`，一次 PR 就能
-拿到 PDF 产物和完整日志。需要的话告诉我仓库名，我把工作流和模板一起推上去。
+```yaml
+- run: sed -i 's/fontset=windows/fontset=fandol/' latex/main.tex
+- uses: xu-cheng/latex-action@v4
+  with: { working_directory: latex, root_file: main.tex, latexmk_use_xelatex: true }
+```
+
+CI 里没有宋体/黑体/楷体，所以把 `fontset=windows` 换成 `fontset=fandol`（TeX Live 自带），
+本地交稿仍用 `fontset=windows`。`main.pdf`、`main.log` 在工作流页面可下载。
+
+### 真编译暴露并已修掉的三个问题
+
+1. **四级标题**：ctex 并不认识 `subsubsubsection` 这一级（其源码里没有该名字），但它给
+   `\@startsection` 打了补丁，会去取 `\CTEX@<标题名>@numbering`、`\CTEX@runin`、
+   `\CTEX@afterindent` 等内部宏，于是 6 个参数位全部读到未定义控制序列，报
+   `Missing number, treated as zero`，写目录时再报 `Undefined control sequence`。
+   现改为手工排版该级标题（`\refstepcounter` + 顶格 + 编号空格标题 + `\@afterheading`），
+   不依赖 ctex 内部机制。
+2. **目录缺二级标题**：article 类里 `section` 是第 1 级，`tocdepth=1` 只放行一级标题；
+   规范要求列一、二级，故为 `tocdepth=2`。
+3. **带圈数字缺字**：`Missing character: There is no ① (U+2460) in font [lmroman12-regular]`
+   —— xeCJK 默认不把 ①—⑩ 当中文，落到了拉丁字体上。现用
+   `\xeCJKDeclareCharClass{CJK}{"2460->"24FF}` 划入 CJK 字符类，脚注标记也改用中文字体
+   里的 ①—⑩（不再用 pifont 的 `\ding`）。
 
 ## 六、使用提醒
 

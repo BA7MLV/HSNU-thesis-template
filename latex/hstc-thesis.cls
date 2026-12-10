@@ -37,17 +37,22 @@
 \RequirePackage{tabularx}
 \RequirePackage{caption}
 \RequirePackage{titletoc}
-\RequirePackage{pifont}
 \RequirePackage{hyperref}
 \hypersetup{
   hidelinks,
   bookmarksnumbered   = true,
   bookmarksopen       = true,
+  bookmarksdepth      = 3,
   pdfsubject          = {韩山师范学院本科毕业论文},
   pdfcreator          = {XeLaTeX}
 }
 
 \makeatletter
+
+%% 带圈数字 ①—⑩（U+2460—U+24FF）默认按西文处理，会落到拉丁字体上而缺字，
+%% 这里划入 CJK 字符类，正文与脚注标记都用中文字体的带圈数字。
+\@ifundefined{xeCJKDeclareCharClass}{}{%
+  \xeCJKDeclareCharClass{CJK}{"2460->"24FF}}
 
 %% ---------------------------------------------------------------------
 %% 4. 标题层次：1. / 1.1 / 1.1.1 / 1.1.1.1，各层单独占行、顶格
@@ -82,27 +87,27 @@
   },
 }
 
-%% 四级标题 1.1.1.1：ctex 一般已提供 \subsubsubsection，此处做兼容处理
-\@ifundefined{subsubsubsection}
-  {\newcounter{subsubsubsection}[subsubsection]
-   \newcommand{\subsubsubsection}{\@startsection{subsubsubsection}{4}{\z@}%
-     {0.5ex plus 0.1ex minus 0.1ex}{0.5ex plus 0.1ex minus 0.1ex}%
-     {\hstcheadingformat}}%
-   \renewcommand{\thesubsubsubsection}%
-     {\thesubsubsection.\arabic{subsubsubsection}}}
-  {\ctexset{subsubsubsection = {
-     name      = {,},
-     number    = \arabic{section}.\arabic{subsection}.\arabic{subsubsection}%
-                 .\arabic{subsubsubsection},
-     format    = \hstcheadingformat,
-     aftername = \hstcaftername,
-     beforeskip = 0.5ex plus 0.1ex minus 0.1ex,
-     afterskip  = 0.5ex plus 0.1ex minus 0.1ex,
-   }}}
+%% 四级标题 1.1.1.1
+%% 注意：ctex 给 \@startsection 打了补丁，会去取 \CTEX@<标题名>@numbering、
+%% \CTEX@runin、\CTEX@afterindent 等内部宏；而 ctex 并不认识 subsubsubsection
+%% 这一级（源码里没有该名字），直接用 \@startsection 就会报
+%% “Missing number, treated as zero <to be read again> \CTEX@afterindent”。
+%% 因此这里手工排版该级标题：单独占行、顶格、编号 + 空一格 + 标题，不进目录。
+\@ifundefined{c@subsubsubsection}
+  {\newcounter{subsubsubsection}[subsubsection]}{}
+\renewcommand{\thesubsubsubsection}%
+  {\thesubsubsection.\arabic{subsubsubsection}}
+\newcommand{\subsubsubsection}[1]{%
+  \par\addvspace{0.6ex}%
+  \refstepcounter{subsubsubsection}%
+  \noindent{\hstcheadingformat\thesubsubsubsection\hspace{1em}#1}%
+  \par\nobreak\addvspace{0.4ex}%
+  \@afterindentfalse\@afterheading}
 
 %% 四级标题层次全部编号；目录只排到二级标题
 \setcounter{secnumdepth}{4}
-\setcounter{tocdepth}{1}
+%% 目录只列一、二级标题：article 类中 section 是第 1 级，故 tocdepth=2
+\setcounter{tocdepth}{2}
 
 %% ---------------------------------------------------------------------
 %% 5. 正文：小四号宋体，首行缩进两字符
@@ -143,16 +148,17 @@
 %%   \hstctablehead[计量单位：人]{2026 届各专业毕业生人数统计表}
 %% 省略方括号中的计量单位时只排“表号 + 表名”。
 \newcommand{\hstctablehead}[2][\@empty]{%
-  \par\noindent\refstepcounter{table}%
-  \makebox[0pt][l]{\zihao{5}表\thetable}%
-  \makebox[\linewidth][c]{\zihao{5}#2}%
-  \makebox[0pt][r]{\zihao{5}#1}\par
-}
+  \par\refstepcounter{table}%
+  \noindent\makebox[\linewidth][s]{%
+    \zihao{5}表\thetable\hfill \zihao{5}#2\hfill \zihao{5}#1}%
+  \par}
 
 %% ---------------------------------------------------------------------
 %% 7. 注释：页末注，带圈阿拉伯数字，注文小五号宋体
 %% ---------------------------------------------------------------------
-\renewcommand{\thefootnote}{\ding{\number\numexpr 171+\value{footnote}}}
+\newcommand{\hstc@circled}[1]{%
+  \ifcase#1\or ①\or ②\or ③\or ④\or ⑤\or ⑥\or ⑦\or ⑧\or ⑨\or ⑩\fi}
+\renewcommand{\thefootnote}{\hstc@circled{\value{footnote}}}
 \renewcommand{\footnotesize}{\fontsize{9pt}{11pt}\selectfont}
 \setlength{\skip\footins}{1.2\baselineskip}
 
