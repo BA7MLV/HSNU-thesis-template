@@ -105,6 +105,10 @@
   \def\l@subsubsubsection##1##2{}}
 \hstc@levelfoursetup
 \AtBeginDocument{\hstc@levelfoursetup}
+%% ctex 的定义可能更晚，再用 begindocument/end 钩子覆盖一次
+\ifdefined\AddToHook
+  \AddToHook{begindocument/end}{\hstc@levelfoursetup}%
+\fi
 
 %% 四级标题层次全部编号；目录只排到二级标题
 \setcounter{secnumdepth}{4}

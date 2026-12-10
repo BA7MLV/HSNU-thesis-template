@@ -29,7 +29,9 @@ jobs:
           pre_compile: |
             set +e
             echo "== ctex.sty 中 subsubsubsection 的定义 =="
-            grep -n "subsubsubsection" "$(kpsewhich ctex.sty)" | head -20
+            D=$(dirname "$(kpsewhich ctexart.cls)")
+            echo "ctex dir: $D"
+            grep -rn "subsubsubsection" "$D" | head -30
             echo "== 本仓库 class 中的 levelfoursetup =="
             grep -n "levelfoursetup" hstc-thesis.cls | head -5
             true
