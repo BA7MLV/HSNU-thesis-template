@@ -59,7 +59,7 @@ ctex 的原定义，`main.tex` 不用改。
 | 表号左／表名中／单位右 | `\hstctablehead[计量单位：人]{表名}`，省略方括号则只有表号与表名 |
 | 插图 | `\begin{figure}…\includegraphics…\caption{…}\end{figure}` |
 | 参考文献条目 | `\hstcref{[1] 作者. 篇名[M]. 出版地: 出版社, 年. 页码.}` |
-| 附录 / 致谢 | `\hstcappendixheading{附录}` + `\hstcappendixtitle{附录 A ……}` / `\hstcacknowledgement` |
+| 附录 / 致谢 | `\hstcappendixheading{附录}` + `\hstcappendixtitle{附 录 A}{题名}` / `\hstcacknowledgement` |
 
 ## 二、Word
 
@@ -90,12 +90,12 @@ python3 build/build_docx.py
 | 封面：中文题黑体三号加粗、英文题 Times New Roman 四号 | `\hstcmakecover`、封面各样式 |
 | 诚信声明：楷体二号标题、小三正文 | `\hstcmakedeclaration` |
 | 摘要/关键词四号宋体缩进两字、关键词空一行；Abstract 四号 Times New Roman | `\hstcabstract` / `\hstcabstracten` |
-| 目录：黑体小二，只列一、二级标题 | `tocdepth=2`、`TOC \o "1-2"` |
+| 目录：黑体小二，只列一、二级标题，页码带（） | `tocdepth=2`、`TOC \o "1-2"`（Word 域无法加括号） |
 | 正文标题宋体小二、副标题三号 | `\hstcmaketitlebody`、`论文题目` 样式 |
 | 四级标题 1. / 1.1 / 1.1.1 / 1.1.1.1 顶格单独占行 | `secnumdepth=4`、`Heading 1`～`4` |
 | 公式居中、编号「（1）」靠右 | `equation`、`公式` 样式 + 制表位 |
 | 三线表上下 1.5 磅、表头 0.5 磅、左右不封口 | `booktabs` 线宽、单元格边框 12/4/12 |
-| 图题「图1 ××图」五号宋体居中在图下 | `captionsetup`、`图表题注` 样式 |
+| 图题「图1 ××图」五号宋体居中在图下，编号与名称间不留空格 | `captionsetup`、`图表题注` 样式 |
 | 页末注、带圈数字、小五宋体 | `\footnote` + ①—⑩、脚注 `sz 18` |
 | 参考文献小四黑体加粗左对齐，条目小四宋体 | `\hstcreferenceheading`、`参考文献标题`/`参考文献条目` |
 | 附录小二黑体加粗居中；项目名四号黑体加粗顶格 | `\hstcappendixheading`、`附录标题`/`附录项目` |
@@ -105,6 +105,6 @@ python3 build/build_docx.py
 
 * 各级标题字体规范未规定，模板取小四黑体：LaTeX 改 `\hstcheadingformat`，Word 改
   `标题 1`～`标题 4` 样式。
-* 目录页码要加括号（式样里是「……（1）」）：LaTeX 改 `\titlecontents` 末组参数，
-  Word 用「引用 → 目录 → 自定义目录」。
+* 目录页码括号：LaTeX 已按式样排成「……（1）」；Word 的目录域不支持给页码加括号，
+  需要的话用「引用 → 目录 → 自定义目录」后手工补。
 * 英语专业按规范把中文摘要排在英文摘要之后：对调 `\hstcabstracten` 与 `\hstcabstract`。
