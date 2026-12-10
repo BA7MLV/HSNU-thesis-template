@@ -450,6 +450,9 @@ def build_styles(doc):
     rFonts.set(qn("w:hAnsi"), TNR)
     rFonts.set(qn("w:eastAsia"), SONG)
     rFonts.set(qn("w:cs"), TNR)
+    # 模板的东亚校对与主题语言统一为中国大陆简体中文。
+    rPrDefault.find(qn("w:lang")).set(qn("w:eastAsia"), "zh-CN")
+    doc.settings.element.find(qn("w:themeFontLang")).set(qn("w:eastAsia"), "zh-CN")
 
     normal = styles["Normal"]
     style_fonts(normal, SONG, TNR, 12, bold=False)

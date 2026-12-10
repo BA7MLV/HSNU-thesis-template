@@ -22,12 +22,13 @@ jobs:
           root_file: main.tex
           latexmk_use_xelatex: true
           args: -interaction=nonstopmode -file-line-error
-          extra_system_packages: fontconfig fonts-arphic-ukai fonts-arphic-uming fonts-wqy-zenhei poppler-utils
+          extra_system_packages: fontconfig fonts-noto-cjk fonts-arphic-gkai00mp poppler-utils
           post_compile: |
             pdffonts main.pdf | tee main.fonts.txt
-            for font in UMingCN WenQuanYiZenHei UKaiCN TeXGyreTermes; do
+            for font in NotoSerifCJKsc-Regular NotoSansCJKsc-Bold GBZenKai-Medium TeXGyreTermes; do
               grep -Fq "$font" main.fonts.txt || exit 1
             done
+            if grep -Ei 'Noto(Sans|Serif)CJK(jp|kr|tc|hk)' main.fonts.txt; then exit 1; fi
             if grep -F 'Missing character:' main.log; then exit 1; fi
 
       - name: 上传编译日志
@@ -59,7 +60,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libreoffice-writer fontconfig poppler-utils fonts-liberation \
-            fonts-arphic-uming fonts-arphic-ukai fonts-wqy-zenhei
+            fonts-noto-cjk fonts-arphic-gkai00mp
           sudo install -m 644 ci/70-hstc-fonts.conf /etc/fonts/conf.d/70-hstc-fonts.conf
 
       - name: docx 转 pdf
@@ -67,9 +68,10 @@ jobs:
           cd word
           soffice --headless --convert-to pdf --outdir . "韩山师范学院本科毕业论文模板.docx"
           pdffonts "韩山师范学院本科毕业论文模板.pdf" | tee word.fonts.txt
-          for font in UMingCN WenQuanYiZenHei UKaiCN LiberationSerif; do
+          for font in NotoSerifCJKsc-Regular NotoSansCJKsc-Bold GBZenKai-Medium LiberationSerif; do
             grep -Fq "$font" word.fonts.txt || exit 1
           done
+          if grep -Ei 'Noto(Sans|Serif)CJK(jp|kr|tc|hk)' word.fonts.txt; then exit 1; fi
 
       - name: 上传 PDF
         uses: actions/upload-artifact@v4
