@@ -82,23 +82,21 @@
   },
 }
 
-%% 四级标题 1.1.1.1：ctex 一般已提供 \subsubsubsection，此处做兼容处理
-\@ifundefined{subsubsubsection}
-  {\newcounter{subsubsubsection}[subsubsection]
-   \newcommand{\subsubsubsection}{\@startsection{subsubsubsection}{4}{\z@}%
-     {0.5ex plus 0.1ex minus 0.1ex}{0.5ex plus 0.1ex minus 0.1ex}%
-     {\hstcheadingformat}}%
-   \renewcommand{\thesubsubsubsection}%
-     {\thesubsubsection.\arabic{subsubsubsection}}}
-  {\ctexset{subsubsubsection = {
-     name      = {,},
-     number    = \arabic{section}.\arabic{subsection}.\arabic{subsubsection}%
-                 .\arabic{subsubsubsection},
-     format    = \hstcheadingformat,
-     aftername = \hstcaftername,
-     beforeskip = 0.5ex plus 0.1ex minus 0.1ex,
-     afterskip  = 0.5ex plus 0.1ex minus 0.1ex,
-   }}}
+%% 四级标题 1.1.1.1
+%% ctex 的 \subsubsubsection 只是占位命令，其内部参数由 ctex 内部宏维护，
+%% 直接使用会报 “Missing number ... \CTEX@runin”；这里用 \@startsection 自建该级标题。
+\@ifundefined{c@subsubsubsection}
+  {\newcounter{subsubsubsection}[subsubsection]}{}
+\renewcommand{\thesubsubsubsection}%
+  {\thesubsubsection.\arabic{subsubsubsection}}
+\def\p@subsubsubsection{\thesubsubsection}
+\def\subsubsubsection{%
+  \@startsection{subsubsubsection}{4}{\z@}%
+    {0.5ex plus 0.1ex minus 0.1ex}%
+    {0.5ex plus 0.1ex minus 0.1ex}%
+    {\hstcheadingformat}}
+%% 四级标题不进目录（tocdepth=1），给 \l@ 兜底以免 \tableofcontents 报错
+\def\l@subsubsubsection#1#2{}
 
 %% 四级标题层次全部编号；目录只排到二级标题
 \setcounter{secnumdepth}{4}
