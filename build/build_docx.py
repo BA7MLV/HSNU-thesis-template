@@ -24,7 +24,7 @@ from docx.enum.section import WD_SECTION
 
 SONG = "宋体"
 HEI = "黑体"
-KAI = "楷体"
+KAI = "楷体_GB2312"
 TNR = "Times New Roman"
 MATH = "Cambria Math"
 
@@ -533,7 +533,7 @@ def build_cover(doc):
     para(doc, "封面副标题", "学 生 毕 业 论 文")
     para(doc, "封面年份", "（2026 届）")
     para(doc, "封面条目", "题目（中文）　基于深度学习的中文文本情感分析方法研究")
-    para(doc, "封面条目", "　　　　　　——以在线评论为应用场景", size=15)
+    para(doc, "封面条目", "　　　　　　——以在线评论为应用场景", cn=HEI, size=15)
     para(doc, "封面英文题目",
          "（英文）Research on Chinese Text Sentiment Analysis Based on Deep "
          "Learning: A Case Study of Online Reviews")

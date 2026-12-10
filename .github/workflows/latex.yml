@@ -13,10 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # CI 里没有 Windows 的宋体/黑体/楷体，装等价的开放字体（思源宋体、思源黑体、
-      # 文鼎楷体/明体），再用 ci/ctex-fontset-windows.def 顶替 ctex 的 windows
-      # 字库定义，使 main.tex 的 fontset=windows 在这里也能编译出宋/黑/楷三族。
-      - name: xelatex 编译（宋体/黑体/楷体）
+      # 和本地使用同一份字体配置；CI 只安装开源预览字体。
+      - name: xelatex 编译及预览字体校验
         uses: xu-cheng/latex-action@v4
         with:
           os: debian
@@ -24,9 +22,13 @@ jobs:
           root_file: main.tex
           latexmk_use_xelatex: true
           args: -interaction=nonstopmode -file-line-error
-          extra_system_packages: fontconfig fonts-arphic-ukai fonts-arphic-uming fonts-wqy-zenhei
-          pre_compile: |
-            cp "$GITHUB_WORKSPACE/ci/ctex-fontset-windows.def" .
+          extra_system_packages: fontconfig fonts-arphic-ukai fonts-arphic-uming fonts-wqy-zenhei poppler-utils
+          post_compile: |
+            pdffonts main.pdf | tee main.fonts.txt
+            for font in UMingCN WenQuanYiZenHei UKaiCN TeXGyreTermes; do
+              grep -Fq "$font" main.fonts.txt || exit 1
+            done
+            if grep -F 'Missing character:' main.log; then exit 1; fi
 
       - name: 上传编译日志
         if: always()
@@ -36,6 +38,7 @@ jobs:
           path: |
             latex/main.log
             latex/main.toc
+            latex/main.fonts.txt
           if-no-files-found: ignore
 
       - name: 上传 PDF
@@ -51,22 +54,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 安装 LibreOffice 与中文字体
+      - name: 安装 LibreOffice 与开源预览字体
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libreoffice-writer fonts-arphic-uming fonts-arphic-ukai \
-            fonts-wqy-zenhei
+            libreoffice-writer fontconfig poppler-utils fonts-liberation \
+            fonts-arphic-uming fonts-arphic-ukai fonts-wqy-zenhei
+          sudo install -m 644 ci/70-hstc-fonts.conf /etc/fonts/conf.d/70-hstc-fonts.conf
 
       - name: docx 转 pdf
         run: |
           cd word
           soffice --headless --convert-to pdf --outdir . "韩山师范学院本科毕业论文模板.docx"
-          ls -l *.pdf
+          pdffonts "韩山师范学院本科毕业论文模板.pdf" | tee word.fonts.txt
+          for font in UMingCN WenQuanYiZenHei UKaiCN LiberationSerif; do
+            grep -Fq "$font" word.fonts.txt || exit 1
+          done
 
       - name: 上传 PDF
         uses: actions/upload-artifact@v4
         with:
           name: word-pdf
-          path: word/*.pdf
+          path: |
+            word/*.pdf
+            word/word.fonts.txt
           if-no-files-found: error
