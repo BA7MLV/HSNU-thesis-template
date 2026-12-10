@@ -40,9 +40,9 @@ xelatex main.tex        # 目录与交叉引用需要第二遍
 \documentclass[strictfonts]{hstc-thesis}
 ```
 
-用 `xelatex -halt-on-error main.tex` 编译两遍。少任一原字体都会报错，不会用预览字体冒充成稿；普通「楷体（KaiTi）」也不等于「楷体_GB2312」。以往的 `fontset=windows`、`fontset=mac`、`fontset=fandol` 仍可显式使用，但不要与 `strictfonts` 混用。
+用 `xelatex -halt-on-error main.tex` 编译两遍。缺少原字体或有字符无法排印时会报错；普通「楷体（KaiTi）」也不等于「楷体_GB2312」。以往的 `fontset=windows`、`fontset=mac`、`fontset=fandol` 仍可显式使用，但不要与 `strictfonts` 混用。
 
-仓库不分发专有字体文件。LaTeX 的英文预览字体是 TeX Gyre Termes；中文按可用性选用文鼎、文泉驿、系统简体字族或 TeX Live 的 Fandol。CI 的 Word 预览使用 Liberation Serif 以及文鼎、文泉驿。可用 `pdffonts main.pdf` 查看导出 PDF 实际嵌入的字体，而不只看模板声明的字体名。
+仓库不分发专有字体文件。两套模板的 CI 预览使用明确面向简体中文的 Noto Serif CJK SC、Noto Sans CJK SC 和文鼎简体楷体（AR PL KaitiM GB）；西文分别使用 TeX Gyre Termes 和 Liberation Serif。LaTeX 优先建议安装 Noto 的独立简体 `OTF`（非多地区集合），也可使用系统 `SC` 字族或 TeX Live 的 Fandol 预览。可用 `pdffonts main.pdf` 查看导出 PDF 实际嵌入的字体，而不只看模板声明的字体名。除特殊需要，论文文字使用简体中文。
 
 论文信息集中填在 `main.tex` 顶部，封面与正文标题自动生成：
 
@@ -79,7 +79,7 @@ xelatex main.tex        # 目录与交叉引用需要第二遍
 6. 页码已设「正文起 1、页面底端居中」，前置部分不编页码；增删分节后检查页脚是否
    「链接到前一节」。
 
-Word 样式已指定学校要求的字体，包括诚信声明用「楷体_GB2312」，封面英文题目、英文摘要和关键词用四号 Times New Roman。`.docx` 不嵌入字体；交稿前请安装原字体，并核对导出的 PDF 是否发生替换。
+Word 的东亚正文和主题语言均设为简体中文（中国大陆），样式保留学校要求的字体：诚信声明用「楷体_GB2312」，封面英文题目、英文摘要和关键词用四号 Times New Roman。`.docx` 不嵌入字体；交稿前请安装原字体，并核对导出的 PDF 是否发生替换。
 
 改内容后重新生成 docx：
 

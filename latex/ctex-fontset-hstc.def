@@ -27,11 +27,15 @@
       }
   }
 \__hstc_choose_font:Nnnn \l__hstc_song_tl { SimSun, 宋体 }
-  { AR~PL~UMing~CN, Songti~SC } { FandolSong-Regular.otf }
+  { Noto~Serif~CJK~SC, Songti~SC } { FandolSong-Regular.otf }
 \__hstc_choose_font:Nnnn \l__hstc_hei_tl { SimHei, 黑体 }
-  { WenQuanYi~Zen~Hei, Heiti~SC } { FandolHei-Regular.otf }
+  { Noto~Sans~CJK~SC, Heiti~SC } { FandolHei-Regular.otf }
 \__hstc_choose_font:Nnnn \l__hstc_kai_tl { KaiTi_GB2312, 楷体_GB2312 }
-  { KaiTi, AR~PL~UKai~CN, Kaiti~SC } { FandolKai-Regular.otf }
+  { AR~PL~KaitiM~GB, Kaiti~SC } { FandolKai-Regular.otf }
+
+%% 明确指定 Noto 的大陆简体字形，不依赖系统的区域或集合默认设置。
+\defaultfontfeatures+[Noto~Serif~CJK~SC,Noto~Sans~CJK~SC,Noto~Sans~CJK~SC~Bold]
+  { Script = CJK, Language = Chinese~Simplified }
 
 \cs_new_protected:Npn \__hstc_set_main_fonts:nnn #1#2#3
   {
@@ -57,7 +61,11 @@
   }
 \tl_if_eq:NnTF \l__hstc_hei_tl { FandolHei-Regular.otf }
   { \__hstc_set_hei:nn { FandolHei-Regular.otf } { BoldFont = FandolHei-Bold.otf } }
-  { \exp_args:NV \__hstc_set_hei:nn \l__hstc_hei_tl { AutoFakeBold = 2 } }
+  {
+    \tl_if_eq:NnTF \l__hstc_hei_tl { Noto~Sans~CJK~SC }
+      { \__hstc_set_hei:nn { Noto~Sans~CJK~SC } { BoldFont = Noto~Sans~CJK~SC~Bold } }
+      { \exp_args:NV \__hstc_set_hei:nn \l__hstc_hei_tl { AutoFakeBold = 2 } }
+  }
 
 \IfFontExistsTF { FangSong }
   { \setCJKfamilyfont { zhfs } { FangSong } }

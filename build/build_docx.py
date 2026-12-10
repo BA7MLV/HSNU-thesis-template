@@ -149,12 +149,13 @@ def style_para(style, line=1.25, before=0, after=0, align="justify",
 
 def run_font(run, cn=SONG, en=TNR, size=None, bold=None, italic=None,
              superscript=False, subscript=False):
-    rPr = run._r.get_or_add_rPr()
-    rFonts = rPr.get_or_add_rFonts()
-    rFonts.set(qn("w:ascii"), en)
-    rFonts.set(qn("w:hAnsi"), en)
-    rFonts.set(qn("w:eastAsia"), cn)
-    rFonts.set(qn("w:cs"), en)
+    if cn is not None or en is not None:
+        rFonts = run._r.get_or_add_rPr().get_or_add_rFonts()
+        if cn is not None:
+            rFonts.set(qn("w:eastAsia"), cn)
+        if en is not None:
+            for attr in ("w:ascii", "w:hAnsi", "w:cs"):
+                rFonts.set(qn(attr), en)
     if size is not None:
         run.font.size = Pt(size)
     if bold is not None:
@@ -173,8 +174,8 @@ def para(doc, style=None, text=None, align=None, first_line_chars=None,
     p = doc.add_paragraph(style=style)
     if text is not None:
         run = p.add_run(text)
-        run_font(run, cn=cn or SONG, en=en or TNR, size=size, bold=bold,
-                 italic=italic)
+        # 没有显式覆盖时，从段落样式继承字体（例如封面黑体、声明楷体）。
+        run_font(run, cn=cn, en=en, size=size, bold=bold, italic=italic)
     if align is not None:
         p.paragraph_format.alignment = {
             "left": WD_ALIGN_PARAGRAPH.LEFT,
@@ -450,6 +451,9 @@ def build_styles(doc):
     rFonts.set(qn("w:hAnsi"), TNR)
     rFonts.set(qn("w:eastAsia"), SONG)
     rFonts.set(qn("w:cs"), TNR)
+    # 模板的东亚校对与主题语言统一为中国大陆简体中文。
+    rPrDefault.find(qn("w:lang")).set(qn("w:eastAsia"), "zh-CN")
+    doc.settings.element.find(qn("w:themeFontLang")).set(qn("w:eastAsia"), "zh-CN")
 
     normal = styles["Normal"]
     style_fonts(normal, SONG, TNR, 12, bold=False)
@@ -484,12 +488,15 @@ def build_styles(doc):
     new("声明正文", cn=KAI, size=15, first=2)
     new("封面条目", cn=HEI, size=16, bold=True, align="center", line=1.0,
         before=10)
-    new("封面标题", cn=HEI, size=26, bold=True, align="center", line=1.0,
-        before=36)
-    new("封面副标题", cn=HEI, size=22, bold=True, align="center", line=1.0,
-        before=26)
-    new("封面年份", cn=HEI, size=16, bold=True, align="center", line=1.0,
-        before=14)
+    # OA 式样：校名 26 磅加粗，论文类型 36 磅，届别 26 磅。
+    for name, size, bold, before, after in (
+        ("封面标题", 26, True, 16, 0),
+        ("封面副标题", 36, False, 0, 0),
+        ("封面年份", 26, False, 0, 70),
+    ):
+        st = new(name, cn=HEI, size=size, bold=bold, align="center",
+                 before=before, after=after)
+        st.paragraph_format.line_spacing = Pt(49)
     new("封面英文题目", cn=SONG, en=TNR, size=14, align="center", line=1.25,
         before=8)
     new("目录标题", cn=HEI, size=18, align="center", after=12)
@@ -529,9 +536,9 @@ def build_styles(doc):
 # 各部分内容
 # ---------------------------------------------------------------------------
 def build_cover(doc):
-    para(doc, "封面标题", "韩 山 师 范 学 院")
-    para(doc, "封面副标题", "学 生 毕 业 论 文")
-    para(doc, "封面年份", "（2026 届）")
+    para(doc, "封面标题", "\u2002".join("韩山师范学院"))
+    para(doc, "封面副标题", "\u2002".join("学生毕业论文"))
+    para(doc, "封面年份", "（2026届）")
     para(doc, "封面条目", "题目（中文）　基于深度学习的中文文本情感分析方法研究")
     para(doc, "封面条目", "　　　　　　——以在线评论为应用场景", cn=HEI, size=15)
     para(doc, "封面英文题目",
@@ -542,7 +549,8 @@ def build_cover(doc):
     para(doc, "封面条目", "姓    名：张三                  学    号：2022161101")
     para(doc, "封面条目", "指导教师：李四  教授")
     p = para(doc, "封面条目", "韩山师范学院教务部制")
-    p.paragraph_format.space_before = Pt(210)
+    # 给不同黑体的行框高度留余量，避免落款被挤到下一页。
+    p.paragraph_format.space_before = Pt(130)
 
 
 def build_declaration(doc):

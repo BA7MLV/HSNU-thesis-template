@@ -31,6 +31,7 @@
   \@ifundefined{hstc@fontsetloaded}{%
     \ClassError{hstc-thesis}{strictfonts requires fontset=hstc}%
       {Remove the fontset override to check the school fonts.}}{}%
+  \tracinglostchars=3\relax % 交稿模式不允许静默漏字
 \fi
 
 %% 与 Word 一致；包括封面英文题目、英文摘要和关键词。数学字体不改。
@@ -260,15 +261,19 @@
   \begin{titlepage}
     \thispagestyle{empty}%
     \centering
+    %% OA 封面式样：校名 26 磅加粗，论文类型 36 磅，届别 26 磅。
     \vspace*{0.6cm}
-    {\zihao{0}\heiti\bfseries 韩\hspace{0.4em}山\hspace{0.4em}师\hspace{0.4em}范%
-     \hspace{0.4em}学\hspace{0.4em}院\par}
-    \vspace{1.4cm}
-    {\zihao{2}\heiti\bfseries 学\hspace{0.3em}生\hspace{0.3em}毕%
-     \hspace{0.3em}业\hspace{0.3em}论\hspace{0.3em}文\par}
-    \vspace{0.9cm}
-    {\zihao{3}\heiti\bfseries （\hstc@year 届）\par}
-    \vspace{1.6cm}
+    \begingroup
+      \setlength{\baselineskip}{49bp}%
+      {\fontsize{26bp}{49bp}\selectfont\heiti\bfseries
+       韩\enspace 山\enspace 师\enspace 范\enspace 学\enspace 院}\par
+      {\fontsize{36bp}{49bp}\selectfont\heiti\mdseries
+       学\enspace 生\enspace 毕\enspace 业\enspace 论\enspace 文}\par
+      {\fontsize{26bp}{49bp}\selectfont\heiti\mdseries
+       \xeCJKsetup{CJKecglue=\hskip0pt\relax}% 届别内不插入中西文间距
+       （\hstc@year{}届）}\par
+    \endgroup
+    \vspace{3cm}
 
     {\zihao{3}\heiti\bfseries 题目（中文）\hspace{1em}\hstc@titlezh\par}
     \vspace{0.4cm}
