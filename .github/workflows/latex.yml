@@ -13,6 +13,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # CI 里没有 Windows 的宋体/黑体/楷体，装等价的开放字体（思源宋体、思源黑体、
+      # 文鼎楷体/明体），再用 ci/ctex-fontset-windows.def 顶替 ctex 的 windows
+      # 字库定义，使 main.tex 的 fontset=windows 在这里也能编译出宋/黑/楷三族。
       - name: xelatex 编译（宋体/黑体/楷体）
         uses: xu-cheng/latex-action@v4
         with:
@@ -23,25 +26,9 @@ jobs:
           args: -interaction=nonstopmode -file-line-error
           extra_system_packages: fontconfig fonts-noto-cjk fonts-arphic-ukai fonts-arphic-uming
           pre_compile: |
-            set +e
-            cp "$GITHUB_WORKSPACE/ci/fonts-sim.conf" /etc/fonts/conf.d/99-sim.conf
-            fc-cache -f > /dev/null 2>&1
-            echo "== conf.d 内容 =="
-            ls /etc/fonts/conf.d | tail -5
-            echo "== fc-match -v SimSun =="
-            fc-match -v SimSun | grep -E "^  (family|file|fullname):" | head -6
-            echo "== XeTeX 直接按家族名加载 =="
-            cat > /tmp/p3.tex <<'EOF'
-            \documentclass{article}
-            \begin{document}
-            \font\a="SimSun" at 12pt \a 宋
-            \font\b="Noto Serif CJK SC" at 12pt \b 宋
-            \end{document}
-            EOF
-            cd /tmp && xelatex -interaction=nonstopmode p3.tex > /dev/null 2>&1
-            grep -nE "cannot be found|^l\.[0-9]+|^!|SimSun|Noto" p3.log | head -20
-            cd "$GITHUB_WORKSPACE/latex"
-            true
+            cp "$GITHUB_WORKSPACE/ci/ctex-fontset-windows.def" .
+            echo "== CI 字库映射 =="
+            head -14 ctex-fontset-windows.def | tail -8
 
       - name: 上传编译日志
         if: always()
