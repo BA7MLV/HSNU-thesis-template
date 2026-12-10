@@ -17,7 +17,7 @@ latex/
 word/韩山师范学院本科毕业论文模板.docx
 build/build_docx.py          Word 模板生成脚本
 build/check_latex.py         LaTeX 静态校验（括号、环境、宏参数）
-ci/fonts-sim.conf            CI 用的字体别名（Windows 字体名 → 等价开放字体）
+ci/ctex-fontset-windows.def  CI 用：Windows 字库名 → 文鼎/文泉驿等价字体
 ```
 
 ## 一、LaTeX
