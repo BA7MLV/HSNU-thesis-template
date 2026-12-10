@@ -37,17 +37,22 @@
 \RequirePackage{tabularx}
 \RequirePackage{caption}
 \RequirePackage{titletoc}
-\RequirePackage{pifont}
 \RequirePackage{hyperref}
 \hypersetup{
   hidelinks,
   bookmarksnumbered   = true,
   bookmarksopen       = true,
+  bookmarksdepth      = 3,
   pdfsubject          = {韩山师范学院本科毕业论文},
   pdfcreator          = {XeLaTeX}
 }
 
 \makeatletter
+
+%% 带圈数字 ①—⑩（U+2460—U+24FF）默认按西文处理，会落到拉丁字体上而缺字，
+%% 这里划入 CJK 字符类，正文与脚注标记都用中文字体的带圈数字。
+\@ifundefined{xeCJKDeclareCharClass}{}{%
+  \xeCJKDeclareCharClass{CJK}{"2460->"24FF}}
 
 %% ---------------------------------------------------------------------
 %% 4. 标题层次：1. / 1.1 / 1.1.1 / 1.1.1.1，各层单独占行、顶格
@@ -83,20 +88,23 @@
 }
 
 %% 四级标题 1.1.1.1
-%% ctex 的 \subsubsubsection 只是占位命令，其内部参数由 ctex 内部宏维护，
-%% 直接使用会报 “Missing number ... \CTEX@runin”；这里用 \@startsection 自建该级标题。
+%% ctex 的 \subsubsubsection 是占位命令，其 runin/hang/fixskip/numbering/tocline
+%% 等内部宏由 ctex 在 \begin{document} 时才建立，提前定义会被覆盖，故：
+%%   1) 现在定义一次（供 \ctexset 之外的场合），
+%%   2) \AtBeginDocument 再定义一次，覆盖 ctex 的占位版本。
 \@ifundefined{c@subsubsubsection}
   {\newcounter{subsubsubsection}[subsubsection]}{}
-\renewcommand{\thesubsubsubsection}%
-  {\thesubsubsection.\arabic{subsubsubsection}}
-\def\p@subsubsubsection{\thesubsubsection}
-\def\subsubsubsection{%
-  \@startsection{subsubsubsection}{4}{\z@}%
-    {0.5ex plus 0.1ex minus 0.1ex}%
-    {0.5ex plus 0.1ex minus 0.1ex}%
-    {\hstcheadingformat}}
-%% 四级标题不进目录（tocdepth=1），给 \l@ 兜底以免 \tableofcontents 报错
-\def\l@subsubsubsection#1#2{}
+\def\hstc@levelfoursetup{%
+  \def\thesubsubsubsection{\thesubsubsection.\arabic{subsubsubsection}}%
+  \def\p@subsubsubsection{\thesubsubsection}%
+  \def\subsubsubsection{%
+    \@startsection{subsubsubsection}{4}{\z@}%
+      {0.5ex plus 0.1ex minus 0.1ex}%
+      {0.5ex plus 0.1ex minus 0.1ex}%
+      {\hstcheadingformat}}%
+  \def\l@subsubsubsection##1##2{}}
+\hstc@levelfoursetup
+\AtBeginDocument{\hstc@levelfoursetup}
 
 %% 四级标题层次全部编号；目录只排到二级标题
 \setcounter{secnumdepth}{4}
@@ -150,7 +158,9 @@
 %% ---------------------------------------------------------------------
 %% 7. 注释：页末注，带圈阿拉伯数字，注文小五号宋体
 %% ---------------------------------------------------------------------
-\renewcommand{\thefootnote}{\ding{\number\numexpr 171+\value{footnote}}}
+\newcommand{\hstc@circled}[1]{%
+  \ifcase#1\or ①\or ②\or ③\or ④\or ⑤\or ⑥\or ⑦\or ⑧\or ⑨\or ⑩\fi}
+\renewcommand{\thefootnote}{\hstc@circled{\value{footnote}}}
 \renewcommand{\footnotesize}{\fontsize{9pt}{11pt}\selectfont}
 \setlength{\skip\footins}{1.2\baselineskip}
 
