@@ -545,7 +545,8 @@ def build_cover(doc):
     para(doc, "封面条目", "姓    名：张三                  学    号：2022161101")
     para(doc, "封面条目", "指导教师：李四  教授")
     p = para(doc, "封面条目", "韩山师范学院教务部制")
-    p.paragraph_format.space_before = Pt(210)
+    # 给不同黑体的行框高度留余量，避免落款被挤到下一页。
+    p.paragraph_format.space_before = Pt(155)
 
 
 def build_declaration(doc):
