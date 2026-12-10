@@ -106,7 +106,8 @@
 
 %% 四级标题层次全部编号；目录只排到二级标题
 \setcounter{secnumdepth}{4}
-\setcounter{tocdepth}{1}
+%% 目录只列一、二级标题：article 类中 section 是第 1 级，故 tocdepth=2
+\setcounter{tocdepth}{2}
 
 %% ---------------------------------------------------------------------
 %% 5. 正文：小四号宋体，首行缩进两字符
@@ -147,11 +148,10 @@
 %%   \hstctablehead[计量单位：人]{2026 届各专业毕业生人数统计表}
 %% 省略方括号中的计量单位时只排“表号 + 表名”。
 \newcommand{\hstctablehead}[2][\@empty]{%
-  \par\noindent\refstepcounter{table}%
-  \makebox[0pt][l]{\zihao{5}表\thetable}%
-  \makebox[\linewidth][c]{\zihao{5}#2}%
-  \makebox[0pt][r]{\zihao{5}#1}\par
-}
+  \par\refstepcounter{table}%
+  \noindent\makebox[\linewidth][s]{%
+    \zihao{5}表\thetable\hfill \zihao{5}#2\hfill \zihao{5}#1}%
+  \par}
 
 %% ---------------------------------------------------------------------
 %% 7. 注释：页末注，带圈阿拉伯数字，注文小五号宋体
