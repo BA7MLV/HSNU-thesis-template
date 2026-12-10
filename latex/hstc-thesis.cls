@@ -10,11 +10,40 @@
 \ProvidesClass{hstc-thesis}
   [2026/05/01 v1.0 Hanshan Normal University undergraduate thesis class]
 
-%% 其余选项（fontset=windows / fontset=fandol / fontset=mac 等）转交 ctexart
+%% 默认用本仓库的字体配置，仍允许显式选择其他 CTeX fontset。
+\newif\ifhstc@strictfonts
+\DeclareOption{strictfonts}{\hstc@strictfontstrue}
+\PassOptionsToClass{fontset=hstc}{ctexart}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ctexart}}
-\ProcessOptions\relax
+\ProcessOptions*\relax
+
+\newcommand{\hstc@missingfont}[2]{%
+  \ifhstc@strictfonts
+    \ClassError{hstc-thesis}{Required font '#1' not found}%
+      {Install the licensed original font. Remove strictfonts only for drafts.}%
+  \else
+    \ClassWarningNoLine{hstc-thesis}{Font '#1' not found; using '#2' for preview}%
+  \fi}
 
 \LoadClass[UTF8,a4paper,zihao=-4,scheme=chinese]{ctexart}
+
+\ifhstc@strictfonts
+  \@ifundefined{hstc@fontsetloaded}{%
+    \ClassError{hstc-thesis}{strictfonts requires fontset=hstc}%
+      {Remove the fontset override to check the school fonts.}}{}%
+\fi
+
+%% 与 Word 一致；包括封面英文题目、英文摘要和关键词。数学字体不改。
+\RequirePackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \hstc@missingfont{Times New Roman}{TeX Gyre Termes}%
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]%
+}
 
 %% ---------------------------------------------------------------------
 %% 1. 页面设置：A4 纵向，上/下 2.5cm，左 3cm，右 2cm，装订线在左

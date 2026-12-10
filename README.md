@@ -8,18 +8,19 @@
 | LaTeX | `latex/` | `hstc-thesis.cls` + `main.tex` + `chapters/`，用 **XeLaTeX** 编译 |
 | Word | `word/韩山师范学院本科毕业论文模板.docx` | 样式、页边距、页码、三线表、脚注都已排好 |
 
-编译好的示例见 `preview/main.pdf`（14 页，由仓库 CI 用 XeLaTeX 生成）。
+示例 PDF 见 `preview/main.pdf`。最新预览和实际嵌入的字体清单见 GitHub Actions；CI 预览使用开源替代字体，不作为交稿版本。
 
 ```
 latex/
 ├── hstc-thesis.cls          页面、字体、标题层次、封面、摘要、目录、参考文献等
+├── ctex-fontset-hstc.def    中文原字体检测与预览字体映射
 ├── main.tex                 填写论文信息、摘要、关键词，\input 各章
 └── chapters/01…05.tex       五章示例：四级标题、①②分项、公式、三线表、插图、页末注
 
 word/韩山师范学院本科毕业论文模板.docx
 build/build_docx.py          Word 模板生成脚本
 build/check_latex.py         LaTeX 静态校验（括号、环境、宏参数）
-ci/ctex-fontset-windows.def  CI 用：Windows 字库名 → 文鼎/文泉驿等价字体
+ci/70-hstc-fonts.conf         CI 用：Word 转 PDF 的替代字体映射
 ```
 
 ## 一、LaTeX
@@ -30,15 +31,18 @@ xelatex main.tex
 xelatex main.tex        # 目录与交叉引用需要第二遍
 ```
 
-字体由 `main.tex` 第一行的 `fontset` 决定：
+默认优先使用系统已安装的 **宋体（SimSun）、黑体（SimHei）、楷体_GB2312 和 Times New Roman**。
+未安装时，编译日志会逐项提示替代字体；无需改模板即可生成预览。最小安装的 TeX Live 如果缺少依赖，请安装 `ctex`、`fandol`、`tex-gyre`、`titlesec` 等所需宏包或字体包。
 
-* `fontset=windows`：Windows 的宋体/黑体/楷体（交稿打印用这个）
-* `fontset=mac`：macOS 系统字体
-* `fontset=fandol`：无中文字体的 Linux 环境，TeX Live 自带
+交稿时请先通过授权渠道安装上述字体，再将 `main.tex` 的文档类改为：
 
-仓库 CI 里没有 Windows 字体，`ci/ctex-fontset-windows.def` 把同样三族映射到
-文鼎明体（宋）、文泉驿正黑（黑）、文鼎楷体（楷），编译时复制到 `latex/` 下顶替
-ctex 的原定义，`main.tex` 不用改。
+```latex
+\documentclass[strictfonts]{hstc-thesis}
+```
+
+用 `xelatex -halt-on-error main.tex` 编译两遍。少任一原字体都会报错，不会用预览字体冒充成稿；普通「楷体（KaiTi）」也不等于「楷体_GB2312」。以往的 `fontset=windows`、`fontset=mac`、`fontset=fandol` 仍可显式使用，但不要与 `strictfonts` 混用。
+
+仓库不分发专有字体文件。LaTeX 的英文预览字体是 TeX Gyre Termes；中文按可用性选用文鼎、文泉驿、系统简体字族或 TeX Live 的 Fandol。CI 的 Word 预览使用 Liberation Serif 以及文鼎、文泉驿。可用 `pdffonts main.pdf` 查看导出 PDF 实际嵌入的字体，而不只看模板声明的字体名。
 
 论文信息集中填在 `main.tex` 顶部，封面与正文标题自动生成：
 
@@ -75,6 +79,8 @@ ctex 的原定义，`main.tex` 不用改。
 6. 页码已设「正文起 1、页面底端居中」，前置部分不编页码；增删分节后检查页脚是否
    「链接到前一节」。
 
+Word 样式已指定学校要求的字体，包括诚信声明用「楷体_GB2312」，封面英文题目、英文摘要和关键词用四号 Times New Roman。`.docx` 不嵌入字体；交稿前请安装原字体，并核对导出的 PDF 是否发生替换。
+
 改内容后重新生成 docx：
 
 ```bash
@@ -90,7 +96,7 @@ python3 build/build_docx.py
 | 多倍行距 1.25、正文小四宋体通栏 | `\baselinestretch{1.25}`、`Normal`/`正文` 样式 |
 | 页码自正文起、底端居中 1,2,3 | `\pagenumbering{arabic}`、正文节 `PAGE` 域 + `pgNumType start=1` |
 | 封面：中文题黑体三号加粗、英文题 Times New Roman 四号 | `\hstcmakecover`、封面各样式 |
-| 诚信声明：楷体二号标题、小三正文 | `\hstcmakedeclaration` |
+| 诚信声明：楷体_GB2312 二号标题、小三正文 | `\hstcmakedeclaration`、Word 的 `声明标题`/`声明正文` |
 | 摘要/关键词四号宋体缩进两字、关键词空一行；Abstract 四号 Times New Roman | `\hstcabstract` / `\hstcabstracten` |
 | 目录：黑体小二，只列一、二级标题，页码带（） | `tocdepth=2`、`TOC \o "1-2"`（Word 域无法加括号） |
 | 正文标题宋体小二、副标题三号 | `\hstcmaketitlebody`、`论文题目` 样式 |
