@@ -1,16 +1,19 @@
 %%
 %% CI 专用：顶替 ctex 的 fontset=windows 定义（由工作流复制到 latex/ 下，
-%% 不进版本库的 latex/ 目录，本地编译不受影响）。
+%% 不进版本库，本地编译不受影响）。
 %%
 %% Windows 的宋体/黑体/楷体不可分发，这里用等价的开放字体：
-%%   宋体 SimSun  → 思源宋体 Noto Serif CJK SC
-%%   黑体 SimHei  → 思源黑体 Noto Sans CJK SC
-%%   楷体 KaiTi   → 文鼎楷体 AR PL UKai CN
+%%   宋体 SimSun   → 思源宋体 Noto Serif CJK SC
+%%   黑体 SimHei   → 思源黑体 Noto Sans CJK SC
+%%   楷体 KaiTi    → 文鼎楷体 AR PL UKai CN
 %%   仿宋 FangSong → 文鼎明体 AR PL UMing CN
 %%
-%% 注意：文件在 expl3 语法下载入，空格需写成 ~。
-\ProvidesExplFile{ctex-fontset-windows.def}{2026/05/01}{v1.0}{CI: Noto/UKai}
-\typeout{HSTC-CI: fontset=windows -> 思源宋体 / 思源黑体 / 文鼎楷体}
+%% 说明：上游 ctex-fontset-windows.def 除字体设置外，还在同一文件里定义
+%% \songti \heiti \fangsong \kaishu \lishu \youyuan \yahei 七个命令，
+%% 顶替时必须一并给出，否则正文里 \heiti 等会报 Undefined control sequence。
+%% 本文件在 expl3 语法下载入，空格需写成 ~。
+\ProvidesExplFile{ctex-fontset-windows.def}{2026/05/01}{v1.0}{CI:~Noto/UKai}
+\typeout{HSTC-CI:~fontset=windows~->~Noto~Serif/Sans,~AR~PL~UKai}
 
 \setCJKmainfont{Noto~Serif~CJK~SC}
   [ BoldFont = {Noto~Sans~CJK~SC} , ItalicFont = {AR~PL~UKai~CN} ]
@@ -24,3 +27,11 @@
 \setCJKfamilyfont { zhyahei } { Noto~Sans~CJK~SC  }
 \setCJKfamilyfont { zhli    } { AR~PL~UKai~CN     }
 \setCJKfamilyfont { zhyou   } { Noto~Sans~CJK~SC  }
+
+\NewDocumentCommand \songti   { } { \CJKfamily { zhsong  } }
+\NewDocumentCommand \heiti    { } { \CJKfamily { zhhei   } }
+\NewDocumentCommand \fangsong { } { \CJKfamily { zhfs    } }
+\NewDocumentCommand \kaishu   { } { \CJKfamily { zhkai   } }
+\NewDocumentCommand \lishu    { } { \CJKfamily { zhli    } }
+\NewDocumentCommand \youyuan  { } { \CJKfamily { zhyou   } }
+\NewDocumentCommand \yahei    { } { \CJKfamily { zhyahei } }
