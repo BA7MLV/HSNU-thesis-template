@@ -33,6 +33,10 @@
 \__hstc_choose_font:Nnnn \l__hstc_kai_tl { KaiTi_GB2312, 楷体_GB2312 }
   { AR~PL~KaitiM~GB, Kaiti~SC } { FandolKai-Regular.otf }
 
+%% 明确指定 Noto 的大陆简体字形，不依赖系统的区域或集合默认设置。
+\defaultfontfeatures+[Noto~Serif~CJK~SC,Noto~Sans~CJK~SC,Noto~Sans~CJK~SC~Bold]
+  { Script = CJK, Language = Chinese~Simplified }
+
 \cs_new_protected:Npn \__hstc_set_main_fonts:nnn #1#2#3
   {
     \str_if_eq:nnTF {#1} { FandolSong-Regular.otf }
