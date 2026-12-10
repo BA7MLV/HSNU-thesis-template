@@ -31,6 +31,7 @@
   \@ifundefined{hstc@fontsetloaded}{%
     \ClassError{hstc-thesis}{strictfonts requires fontset=hstc}%
       {Remove the fontset override to check the school fonts.}}{}%
+  \tracinglostchars=3\relax % 交稿模式不允许静默漏字
 \fi
 
 %% 与 Word 一致；包括封面英文题目、英文摘要和关键词。数学字体不改。
