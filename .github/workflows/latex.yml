@@ -81,15 +81,15 @@ jobs:
         run: |
           cd word
           soffice --headless --convert-to pdf --outdir . hstc-thesis-template.docx
-          pdffonts "韩山师范学院本科毕业论文模板.pdf" | tee word.fonts.txt
+          pdffonts hstc-thesis-template.pdf | tee word.fonts.txt
           for font in NotoSerifCJKsc-Regular NotoSansCJKsc-Bold GBZenKai-Medium LiberationSerif; do
             grep -Fq "$font" word.fonts.txt || exit 1
           done
           if grep -Ei 'Noto(Sans|Serif)CJK(jp|kr|tc|hk)' word.fonts.txt; then exit 1; fi
-          pdftotext -f 1 -l 1 "韩山师范学院本科毕业论文模板.pdf" cover.txt
+          pdftotext -f 1 -l 1 hstc-thesis-template.pdf cover.txt
           grep -Fq '韩山师范学院教务部制' cover.txt
           # LibreOffice 会跨页共享字体资源；按诚信声明的实际文字核对楷体。
-          pdftohtml -xml -i -stdout -f 2 -l 2 "韩山师范学院本科毕业论文模板.pdf" > declaration.xml
+          pdftohtml -xml -i -stdout -f 2 -l 2 hstc-thesis-template.pdf > declaration.xml
           python3 - <<'PY'
           from xml.etree import ElementTree as ET
 
