@@ -80,7 +80,7 @@ jobs:
       - name: docx 转 pdf
         run: |
           cd word
-          soffice --headless --convert-to pdf --outdir . "韩山师范学院本科毕业论文模板.docx"
+          soffice --headless --convert-to pdf --outdir . hstc-thesis-template.docx
           pdffonts "韩山师范学院本科毕业论文模板.pdf" | tee word.fonts.txt
           for font in NotoSerifCJKsc-Regular NotoSansCJKsc-Bold GBZenKai-Medium LiberationSerif; do
             grep -Fq "$font" word.fonts.txt || exit 1
